@@ -1,0 +1,12 @@
+# astro-needs
+
+## 0.1.0
+
+### Minor Changes
+
+- First version.
+  - `{#ID}` at the end of a heading, or a row in a configured table, defines a need. `[[ID]]` links to it.
+  - The build checks every ID and names the file and the fix.
+  - "Referenced in" below each need shows where it is used.
+  - `getNeeds()` and `/needs.json` give access to the data.
+  - Works with Astro 7 and Starlight, in Markdown and MDX.
