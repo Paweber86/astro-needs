@@ -1,5 +1,6 @@
 import type { Registry } from "./registry.ts";
 
+const capital = (s: string) => s.charAt(0).toUpperCase() + s.slice(1);
 const esc = (s: string) => s.replace(/[&<>"']/g, (c) => `&#${c.charCodeAt(0)};`);
 
 // Where a page is on the site, or a place in it.
@@ -23,7 +24,7 @@ export function backlinks(reg: Registry, id: string, href: Href): string {
     if (from) {
       const url = esc(href(from.slug, from.id));
       const name = reg.types[from.prefix].name;
-      group(`type:${from.prefix}`, esc(`${name.charAt(0).toUpperCase()}${name.slice(1)}s`)).items.set(
+      group(`type:${from.prefix}`, esc(`${capital(name)}s`)).items.set(
         url,
         `<a href="${url}"><span>${esc(from.title)}</span><span class="need-id">${from.id}</span></a>`,
       );
@@ -58,7 +59,7 @@ function needLink(reg: Registry, id: string, text: string, href: Href, attribute
   const need = reg.needs.get(id);
   if (!need) return `<a${attributes.replace(DOC, "")}>${text}</a>`; // an ordinary link that only looks like an ID
   const type = reg.types[need.prefix];
-  const kind = ` data-kind="${esc(type.label)}"`;
+  const kind = ` data-kind="${esc(type.label || capital(type.name))}"`;
   const shortBody = [...need.body].length > 240 ? `${[...need.body].slice(0, 240).join("")}…` : need.body;
   const body = need.body ? ` data-body="${esc(shortBody)}"` : "";
   const url = esc(href(need.slug, need.id));

@@ -39,8 +39,8 @@ export default defineConfig({
   integrations: [
     needs({
       types: {
-        REQ: { name: "requirement", label: "Requirement" },
-        ADR: { name: "decision", label: "Decision" },
+        REQ: { name: "requirement" },
+        ADR: { name: "decision" },
       },
     }),
   ],
@@ -128,7 +128,7 @@ A type has these fields:
 | Field | Meaning |
 |---|---|
 | `name` | Required. Used in messages ("decision") and, with an "s" added, above the links back. |
-| `label` | Required. Not shown on the page: links carry it as `data-kind`, for your own CSS or scripts. |
+| `label` | Explains the prefix, for example "Architecture decision". Default: the name with a capital letter. Not shown on the page: links carry it as `data-kind`, for your own CSS or scripts. |
 | `idStyle` | The ID the build suggests where one is missing: `"slug"` (default) from the title, `"number"` the next number. Matters only with `definedIn`, because elsewhere no ID is missing. |
 | `refStyle` | How `[[ID]]` reads: `"id"` (default) as a badge with the ID, `"name"` as the title with an icon. |
 | `definedIn` | `{ file, section }`: the only place that may define needs of this type. `file` is relative to `dir`, `section` is the title of a `##` heading. |
@@ -142,7 +142,7 @@ A list of types can live in its own file. `defineNeeds()` gives it types and com
 import { defineNeeds } from "astro-needs";
 
 export default defineNeeds({
-  REQ: { name: "requirement", label: "Requirement" },
+  REQ: { name: "requirement" },
 });
 ```
 
@@ -160,13 +160,13 @@ After a change in that file, restart the dev server.
 Without `definedIn` a need may stand at any heading. With it, only in that section, and every `###` heading there must have an ID (with `rowTitle` every table row instead, see below):
 
 ```js
-ADR: { name: "decision", label: "Decision", idStyle: "number", definedIn: { file: "decisions.md", section: "Log" } },
+ADR: { name: "decision", idStyle: "number", definedIn: { file: "decisions.md", section: "Log" } },
 ```
 
 ### Table rows
 
 ```js
-R: { name: "risk", label: "Risk", idStyle: "number", definedIn: { file: "risks.md", section: "Risks" }, rowTitle: "Risk" },
+R: { name: "risk", idStyle: "number", definedIn: { file: "risks.md", section: "Risks" }, rowTitle: "Risk" },
 ```
 
 ```md
@@ -185,7 +185,7 @@ Fields are the items of the first list below a need's heading.
 
 ```js
 ADR: {
-  name: "decision", label: "Decision",
+  name: "decision",
   fields: {
     status: { values: ["proposed", "accepted", "superseded"], required: true },
     superseded_by: { link: "ADR", when: { field: "status", value: "superseded" } },

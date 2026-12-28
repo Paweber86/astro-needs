@@ -17,8 +17,8 @@ export type FieldType = {
 export type NeedType = {
   /** Names the type in build messages ("goal") and, in plural, above its backlinks. */
   name: string;
-  /** Explains the ID prefix. Not shown on the page: links carry it as `data-kind`, for your own CSS or scripts. */
-  label: string;
+  /** Explains the ID prefix; the name with a capital letter if missing. Not shown on the page: links carry it as `data-kind`, for your own CSS or scripts. */
+  label?: string;
   /**
    * The only place that may define needs of this type: a `##` section of a file, relative to `dir` in `docs`.
    * There every `###` heading must have an ID, or with `rowTitle` every table row. Without it, any heading may define a need. Required with `rowTitle`.

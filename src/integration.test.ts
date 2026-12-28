@@ -77,6 +77,6 @@ test("knows how the site shows punctuation: on by default, else as the processor
 test("a list from defineNeeds() can be read with any prefix", () => {
   const types = defineNeeds({ REQ: { name: "requirement", label: "Requirement" } });
   const prefix: string = "REQ";
-  const label: string = types[prefix].label; // `pnpm check` fails here if the type has only the literal keys
-  assert.equal(label, "Requirement");
+  const name: string = types[prefix].name; // `pnpm check` fails here if the type has only the literal keys
+  assert.equal(name, "requirement");
 });

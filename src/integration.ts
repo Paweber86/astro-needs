@@ -18,7 +18,7 @@ const EXAMPLE = `no need types configured, so nothing happens yet. Add one in as
 
   needs({
     types: {
-      REQ: { name: "requirement", label: "Requirement" },
+      REQ: { name: "requirement" },
     },
   })
 

@@ -35,7 +35,7 @@ test("every wrong option is named", () => {
   fails({ dir: "x" }, 'options: unknown option "dir", use types, docs, project');
   fails({ types: { req: REQ } }, 'types.req: a prefix has capital letters and digits only, e.g. "REQ"');
   fails({ types: { REQ: { label: "x" } } }, 'types.REQ: "name" is missing');
-  fails({ types: { REQ: { name: "x" } } }, 'types.REQ: "label" is missing');
+  type({ label: 5 }, 'types.REQ: "label" is a text');
   type({ chapter: "x" }, 'types.REQ: unknown option "chapter", use name, label, definedIn, idStyle, refStyle, rowTitle, fields');
   type({ idStyle: "uuid" }, 'types.REQ.idStyle: use "slug" or "number"');
   type({ refStyle: "title" }, 'types.REQ.refStyle: use "id" or "name"');
@@ -73,8 +73,8 @@ test("wrong shapes and value types are named", () => {
   const fails = (options: object, message: string) => assert.throws(() => resolveOptions(options as NeedsOptions, root), { message: `astro-needs: ${message}` });
   const type = (extra: object, message: string) => fails({ types: { REQ: { ...REQ, ...extra } } }, message);
   const TYPE_SHAPE = "types.REQ: use { name, label, definedIn, idStyle, refStyle, rowTitle, fields }";
-  fails({ types: [] }, 'types: use { PREFIX: { name, label } }');
-  fails({ types: "REQ" }, 'types: use { PREFIX: { name, label } }');
+  fails({ types: [] }, 'types: use { PREFIX: { name } }');
+  fails({ types: "REQ" }, 'types: use { PREFIX: { name } }');
   fails({ types: { REQ: null } }, TYPE_SHAPE);
   fails({ types: { REQ: "Requirement" } }, TYPE_SHAPE);
   fails({ project: 7 }, 'options: "project" is a text');
@@ -156,4 +156,8 @@ test("link and required must be of the right type", () => {
   type({ fields: { status: { link: ["REQ"] } } }, 'types.REQ.fields.status: "link" is a text');
   type({ fields: { status: { required: "false" } } }, 'types.REQ.fields.status: "required" is true or false');
   type({ fields: { status: { values: [" "] } } }, 'types.REQ.fields.status.values: use a list of texts, e.g. ["open", "closed"]');
+});
+
+test("a type needs only a name", () => {
+  assert.deepEqual(resolveOptions({ types: { REQ: { name: "requirement" } } }, root).types, { REQ: { name: "requirement" } });
 });

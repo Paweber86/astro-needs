@@ -148,3 +148,8 @@ test("many link tags in a script resolve the mark quickly", () => {
   assert.ok(performance.now() - started < 1000);
   assert.ok(out.endsWith('<a class="need-ref is-id" href="/docs/decisions/#ADR-007" title="Use a queue" data-kind="Architecture decision">ADR-007</a>'));
 });
+
+test("a type without a label is explained by its name", () => {
+  const plain: Registry = { ...reg, types: { ...types, ADR: { name: "decision" } } };
+  assert.match(resolve(link("ADR-007"), plain), / data-kind="Decision"/);
+});

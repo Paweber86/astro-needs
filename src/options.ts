@@ -96,7 +96,7 @@ export function resolveOptions(options: NeedsOptions, root: string): Pick<Resolv
   known("options", options, ["types", "docs", "project"]);
   const given = dropNull(options);
   const types: Record<string, NeedType> = given.types === undefined ? {} : given.types;
-  shape("types", types, "{ PREFIX: { name, label } }");
+  shape("types", types, "{ PREFIX: { name } }");
   if (given.docs !== undefined && !Array.isArray(given.docs)) fail(`docs: use a list, e.g. [{ dir: "src/content/docs", url: "/" }]`);
   const docs = (given.docs ?? [{ dir: "src/content/docs", url: "/" }]).map((doc, i) => {
     const at = `docs[${i}]`;
@@ -117,7 +117,7 @@ export function resolveOptions(options: NeedsOptions, root: string): Pick<Resolv
     known(at, raw, TYPE_KEYS);
     const type = dropNull(raw);
     text(at, type.name, "name");
-    text(at, type.label, "label");
+    optionalText(at, type.label, "label");
     if (type.idStyle && !["slug", "number"].includes(type.idStyle)) fail(`${at}.idStyle: use "slug" or "number"`);
     if (type.refStyle && !["id", "name"].includes(type.refStyle)) fail(`${at}.refStyle: use "id" or "name"`);
     optionalText(at, type.rowTitle, "rowTitle");
