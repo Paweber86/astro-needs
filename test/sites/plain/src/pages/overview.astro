@@ -1,0 +1,7 @@
+---
+// Shows both documentations on a page of its own.
+import { getEntry, render } from "astro:content";
+const mine = await render((await getEntry("docs", "notes"))!);
+const shop = await render((await getEntry("shop", "notes"))!);
+---
+<html><body><section id="mine"><mine.Content /></section><section id="shop"><shop.Content /></section></body></html>

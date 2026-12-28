@@ -1,0 +1,171 @@
+/* Defaults, light and dark by the page's color-scheme. Without specificity, so a plain `:root { --needs-accent: … }` wins. */
+:where(:root) {
+  --needs-accent: light-dark(#2450c8, #a9bdff);
+  --needs-accent-soft: light-dark(#e7ecfa, #232c4d);
+  --needs-text: light-dark(#17191e, #eceef4);
+  --needs-text-soft: light-dark(#3a3f4b, #c5c9d6);
+  --needs-muted: light-dark(#5b6070, #a0a6b8);
+  --needs-background: light-dark(#fff, #17181c);
+  --needs-icon: radial-gradient(circle, #000 60%, transparent 62%);
+}
+
+/* Badge shows the ID without putting it into the heading text (and the Toc).
+   .need-id is the same badge as an element. */
+.need-id,
+.need::before {
+  display: inline-block;
+  margin-right: 0.5rem;
+  padding: 0.1rem 0.45rem;
+  border-radius: 0.3rem;
+  font: 600 0.75rem/1.4 ui-monospace, SFMono-Regular, Menlo, monospace;
+  vertical-align: middle;
+  color: var(--needs-accent);
+  background: var(--needs-accent-soft);
+}
+.need::before {
+  content: attr(id);
+}
+/* Name-style needs: "◎ Title", like their references; the ID is in the heading's tooltip. */
+.need.is-name::before {
+  padding: 0;
+  margin-right: 0.4rem;
+  font: inherit; /* size the icon from the heading, not from the badge's small font */
+}
+/* Icon of name-style needs, from --needs-icon, drawn as a mask so it takes the accent colour. */
+:is(.need, .need-ref).is-name::before {
+  content: "";
+  display: inline-block;
+  width: 0.85em;
+  height: 0.85em;
+  vertical-align: -0.1em;
+  border-radius: 0;
+  background: var(--needs-accent);
+  mask: var(--needs-icon) center / contain no-repeat;
+}
+.need-id {
+  margin-right: 0;
+  white-space: nowrap;
+}
+
+/* Backlinks, collapsed: "Referenced in N places". */
+.need-refs {
+  font-size: 0.85rem;
+  color: var(--needs-muted);
+}
+.need-refs summary {
+  cursor: pointer;
+  width: fit-content;
+}
+.need-refs summary:hover {
+  color: var(--needs-accent);
+}
+/* The referencing places as a folder-like tree: group labels, places below with ├ and └ lines. */
+.need-refs .ref-tree,
+.need-refs .ref-tree ul {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.need-refs .ref-tree {
+  margin-top: 0.5rem;
+}
+.need-refs .ref-tree li {
+  margin: 0;
+  padding: 0;
+}
+.need-refs .ref-tree li::marker {
+  content: none;
+}
+.need-refs .ref-tree > li + li {
+  margin-top: 0.35rem;
+}
+.need-refs .ref-tree > li > span,
+.need-refs .ref-tree > li > a {
+  font-size: 0.75rem;
+  font-weight: 500;
+  color: var(--needs-muted);
+}
+.need-refs .ref-tree ul {
+  margin-left: 0.3rem;
+}
+.need-refs .ref-tree ul li {
+  position: relative;
+  padding-left: 1rem;
+}
+/* Vertical line: through every child, stopping at the last one's row (└). */
+.need-refs .ref-tree ul li::before {
+  content: "";
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: 0;
+  border-left: 1px solid color-mix(in oklab, var(--needs-muted) 45%, transparent);
+}
+.need-refs .ref-tree ul li:last-child::before {
+  bottom: auto;
+  height: 0.85em;
+}
+/* Horizontal branch to the item (├ / └). */
+.need-refs .ref-tree ul li::after {
+  content: "";
+  position: absolute;
+  top: 0.85em;
+  left: 0;
+  width: 0.7rem;
+  border-top: 1px solid color-mix(in oklab, var(--needs-muted) 45%, transparent);
+}
+.need-refs .ref-tree a {
+  font-weight: 400;
+  text-decoration: none;
+}
+.need-refs .ref-tree ul a {
+  display: block;
+  padding: 0.1rem 0;
+  color: var(--needs-text-soft);
+}
+.need-refs .ref-tree a:hover {
+  color: var(--needs-accent);
+}
+/* Title first, like every other line; the ID badge at the end, right-aligned, so all badges line up. */
+.need-refs .ref-tree a:has(.need-id) {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  column-gap: 0.75rem;
+  align-items: baseline;
+}
+
+/* [[ID]] links. "is-id": the ID as a badge. "is-name": the title as a pill.
+   A link with its own text stays an ordinary link. Never broken across lines. */
+/* Inline (not inline-block), so the line never breaks between a badge and the punctuation around it. */
+.need-ref:is(.is-id, .is-name) {
+  white-space: nowrap;
+  text-decoration: none;
+  /* A hairline edge, so the pale background reads as a badge and not as spacing around the text. */
+  box-shadow: inset 0 0 0 1px color-mix(in oklab, var(--needs-accent) 25%, transparent);
+  border-radius: 0.3rem;
+  transition: background-color 0.15s ease, color 0.15s ease;
+}
+.need-ref.is-id {
+  padding: 0.05rem 0.25rem;
+  font: 600 0.75em ui-monospace, SFMono-Regular, Menlo, monospace;
+  color: var(--needs-accent);
+  background: var(--needs-accent-soft);
+}
+.need-ref.is-name {
+  padding: 0.05rem 0.45rem;
+  border-radius: 999px;
+  font-size: 0.9em;
+  font-weight: 500;
+  color: var(--needs-text);
+  background: var(--needs-accent-soft);
+}
+.need-ref.is-name::before {
+  margin-right: 0.3em;
+}
+.need-ref:is(.is-id, .is-name):hover {
+  color: var(--needs-background);
+  background: var(--needs-accent);
+}
+.need-ref.is-name:hover::before {
+  background: currentColor;
+}

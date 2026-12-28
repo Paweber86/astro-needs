@@ -1,0 +1,6 @@
+---
+import { getNeeds } from "astro-needs/data";
+import types from "../../needs.config.mjs";
+const { needs, links } = getNeeds("examples/shop");
+---
+<html><body><ul>{[...needs.values()].map((n) => <li><a href={n.url}>{n.id} {n.title}</a> {links.filter((l) => l.target === n.id).length} {types[n.prefix].label}</li>)}</ul></body></html>
