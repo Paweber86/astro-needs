@@ -1,25 +1,31 @@
-# Off until the repository variable RELEASE is "true", see .changeset/README.md.
+# Started by hand: Actions tab > Release > Run workflow, or `gh workflow run release.yml`. See RELEASING.md.
 name: Release
 on:
-  push:
-    branches: [main]
+  workflow_dispatch:
+concurrency: release
 permissions: {}
-concurrency: ${{ github.workflow }}-${{ github.ref }}
 jobs:
-  release:
-    if: vars.RELEASE == 'true'
-    runs-on: ubuntu-latest
-    timeout-minutes: 15
+  # Two pull requests can be green on their own and still break each other on `main`.
+  ci:
+    if: github.ref == 'refs/heads/main'
     permissions:
-      contents: write # version commit, tag, GitHub release
-      pull-requests: write # the "chore: release" pull request
-      id-token: write # npm trusted publishing, no token stored
-    # Pinned to commits, because this job may write and publish.
+      contents: read
+    uses: ./.github/workflows/ci.yml
+
+  version:
+    name: version, changelog, tag
+    needs: ci
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: write
+    outputs:
+      tag: ${{ steps.release.outputs.tag }}
+    # Pinned to commits, because these jobs may write and publish.
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
-          fetch-depth: 0 # the changelog links the commit of each changeset
-          persist-credentials: false
+          fetch-depth: 0 # all commits and tags
       - uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1
         with:
           version: 12
@@ -28,11 +34,37 @@ jobs:
           node-version: 24
           package-manager-cache: false
       - run: pnpm install --frozen-lockfile
-      # GitHub starts no CI for a pull request that a workflow opened, so check once more.
-      - run: pnpm check
-      - run: pnpm test
-      - uses: changesets/action@8e7ff653316c02f4d48119ea3c54515d9625d65a # v2.2.0
+      - id: release
+        run: bash .github/scripts/release.sh
+
+  # Separate job: if it fails, "Re-run failed jobs" publishes the same tag again.
+  publish:
+    name: npm and GitHub release
+    needs: version
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: write # GitHub release
+      id-token: write # npm trusted publishing, no token stored
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
-          publish-script: pnpm changeset publish
-          commit-message: "chore: release"
-          pr-title: "chore: release"
+          ref: ${{ needs.version.outputs.tag }}
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1
+        with:
+          version: 12
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 24
+          package-manager-cache: false
+          registry-url: https://registry.npmjs.org
+      - run: pnpm install --frozen-lockfile
+      - run: npm publish # builds first, see "prepack"
+      - env:
+          GH_TOKEN: ${{ github.token }}
+          TAG: ${{ needs.version.outputs.tag }}
+        run: |
+          set -o pipefail
+          pnpm exec git-cliff --latest --strip header | gh release create "$TAG" --verify-tag --title "$TAG" --notes-file -

@@ -1,0 +1,38 @@
+# git-cliff writes CHANGELOG.md and computes the next version, see RELEASING.md.
+[changelog]
+header = """
+# Changelog
+
+What changes for users of astro-needs. Versions follow [Semantic Versioning](https://semver.org); until 1.0.0 a minor version may contain breaking changes.
+
+"""
+body = """
+## [{{ version | trim_start_matches(pat="v") }}] - {{ timestamp | date(format="%Y-%m-%d") }}
+{% for group, commits in commits | group_by(attribute="group") %}
+### {{ group | striptags | trim }}
+{% for commit in commits %}
+- {{ commit.message | upper_first }}\
+{% if commit.breaking and commit.breaking_description != commit.message %}: {{ commit.breaking_description }}{% endif %}\
+{% endfor %}
+{% endfor %}\n
+"""
+trim = true
+
+[git]
+conventional_commits = true
+filter_unconventional = true
+tag_pattern = "v[0-9]+"
+sort_commits = "oldest"
+# Only what users notice. The numbers in the comments set the order and are not shown.
+commit_parsers = [
+  { message = "^[a-z]+(\\([^)]*\\))?!:", group = "<!-- 0 -->Breaking" },
+  { footer = "^BREAKING[ -]CHANGE", group = "<!-- 0 -->Breaking" },
+  { message = "^feat", group = "<!-- 1 -->Added" },
+  { message = "^fix", group = "<!-- 2 -->Fixed" },
+  { message = ".*", skip = true },
+]
+
+[bump]
+# Below 1.0.0: a new feature or a breaking change raises the minor version, a fix the patch version.
+features_always_bump_minor = true
+breaking_always_bump_major = false
