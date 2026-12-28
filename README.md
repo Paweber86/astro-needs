@@ -2,15 +2,19 @@
 
 Requirements, decisions, risks and other items with IDs in the Markdown of an [Astro](https://astro.build) or [Starlight](https://starlight.astro.build) site. Define an item once, link to it from anywhere. The build checks every ID, and the pages show where an item is referenced.
 
+A *need* is anything with an ID that you want to refer to: a requirement, a decision, a risk.
+
 ```md
 ### Export as PDF {#REQ-export}
 
-Decided in [[ADR-001]].
+Customers send the result to people without an account.
 
 ### Create the PDF on the server {#ADR-001}
 
-The browser cannot do it well enough.
+Serves [[REQ-export]].
 ```
+
+<img src="docs/example.png" width="720" alt="The rendered page: both headings with their ID as a badge, the link as a badge, and below the requirement the opened list Referenced in 1 place, which names the decision.">
 
 - `{#REQ-export}` at the end of a heading **defines** a need, exactly once. A table row can define one too, see below.
 - `[[REQ-export]]` **links** to it, any number of times. `[[REQ-export|the export]]` uses your own text; in a table write `[[REQ-export\|the export]]`, because a `|` ends the cell.
