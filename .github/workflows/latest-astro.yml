@@ -1,0 +1,25 @@
+# Shows once a week whether a new version of Astro or Starlight breaks the package, before users find out.
+name: Latest Astro
+on:
+  schedule:
+    - cron: "23 5 * * 1"
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  sites:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v7
+      - uses: pnpm/action-setup@v6
+        with:
+          version: 12
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - run: npm pkg set dependencies.astro=latest "dependencies.@astrojs/starlight=latest" "dependencies.@astrojs/node=latest"
+        working-directory: test/sites
+      - run: pnpm test:sites

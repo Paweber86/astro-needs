@@ -6,12 +6,20 @@ on:
   workflow_call: # release.yml
 permissions:
   contents: read
+# A new push to a pull request stops the checks of the one before.
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 jobs:
   check:
     strategy:
       fail-fast: false
       matrix:
-        os: [ubuntu-latest, windows-latest]
+        os: [ubuntu-latest, windows-latest, macos-latest]
+        node: [24]
+        include:
+          - os: ubuntu-latest
+            node: 22 # the oldest one in package.json
     runs-on: ${{ matrix.os }}
     timeout-minutes: 15
     steps:
@@ -21,7 +29,7 @@ jobs:
           version: 12
       - uses: actions/setup-node@v7
         with:
-          node-version: 22
+          node-version: ${{ matrix.node }}
           cache: pnpm
       - run: pnpm install --frozen-lockfile
       - run: pnpm check
