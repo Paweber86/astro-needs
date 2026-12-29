@@ -19,7 +19,8 @@ jobs:
         node: [24]
         include:
           - os: ubuntu-latest
-            node: 22 # the oldest one in package.json
+            node: 22 # the oldest versions in package.json
+            astro: 7.5.2
     runs-on: ${{ matrix.os }}
     timeout-minutes: 15
     steps:
@@ -35,3 +36,5 @@ jobs:
       - run: pnpm check
       - run: pnpm test
       - run: pnpm test:sites
+        env:
+          ASTRO: ${{ matrix.astro }} # empty: the version in test/sites
