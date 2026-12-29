@@ -1,0 +1,63 @@
+{
+  "name": "astro-needs",
+  "version": "0.1.0",
+  "type": "module",
+  "description": "Requirements, decisions and other items with IDs in Markdown: checked links and backlinks for Astro and Starlight",
+  "keywords": [
+    "astro-integration",
+    "withastro",
+    "starlight",
+    "requirements",
+    "decisions",
+    "traceability"
+  ],
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/Paweber86/astro-needs.git"
+  },
+  "homepage": "https://github.com/Paweber86/astro-needs#readme",
+  "bugs": "https://github.com/Paweber86/astro-needs/issues",
+  "files": [
+    "dist",
+    "needs.css"
+  ],
+  "exports": {
+    ".": {
+      "types": "./dist/integration.d.ts",
+      "default": "./dist/integration.js"
+    },
+    "./data": {
+      "types": "./dist/data.d.ts",
+      "default": "./dist/data.js"
+    },
+    "./needs.css": "./needs.css"
+  },
+  "sideEffects": [
+    "./needs.css"
+  ],
+  "scripts": {
+    "build": "node -e \"fs.rmSync('dist',{recursive:true,force:true})\" && tsc -p tsconfig.build.json",
+    "check": "tsc --noEmit",
+    "test": "node --test \"src/**/*.test.ts\"",
+    "test:sites": "pnpm build && node --test \"test/*.test.ts\"",
+    "prepack": "pnpm build"
+  },
+  "engines": {
+    "node": ">=22.18"
+  },
+  "peerDependencies": {
+    "astro": "^7.5.2"
+  },
+  "dependencies": {
+    "@astrojs/markdown-satteri": "^0.5.0",
+    "github-slugger": "^2.0.0",
+    "satteri": "^0.11.7"
+  },
+  "devDependencies": {
+    "@types/node": "^22.20.8",
+    "astro": "^7.5.2",
+    "git-cliff": "2.14.2",
+    "typescript": "^5.9.3"
+  }
+}

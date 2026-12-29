@@ -1,0 +1,11 @@
+{
+  "name": "astro-needs-test-sites",
+  "private": true,
+  "type": "module",
+  "dependencies": {
+    "@astrojs/node": "11.2.2",
+    "@astrojs/starlight": "0.43.4",
+    "astro": "7.5.2",
+    "astro-needs": "file:./astro-needs.tgz"
+  }
+}
