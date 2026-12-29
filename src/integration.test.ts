@@ -1,6 +1,7 @@
 // The hooks, called with only what they use of Astro.
 import assert from "node:assert/strict";
 import { test } from "node:test";
+import { fileURLToPath } from "node:url";
 import { satteri } from "@astrojs/markdown-satteri";
 import needs, { defineNeeds } from "./integration.ts";
 
@@ -11,7 +12,7 @@ function setup(command = "build") {
   const integration = needs({ types: { REQ: { name: "requirement", label: "Requirement" } }, docs: [{ dir: ".", url: "/" }] });
   const hooks = integration.hooks as unknown as Hooks;
   const config = { root: new URL("../", import.meta.url), base: "/", trailingSlash: "ignore", build: { format: "directory" }, markdown: { processor: satteri(), smartypants: undefined as boolean | undefined, gfm: undefined as boolean | undefined } };
-  let plugins: { load: (id: string) => string }[] = [];
+  let plugins: { name: string; load: (id: string) => string; transform: (this: unknown, code: string, id: string) => { code: string } | undefined }[] = [];
   hooks["astro:config:setup"]({
     config,
     command,
@@ -26,6 +27,8 @@ function setup(command = "build") {
   });
   return {
     config,
+    hooks,
+    plugins: () => plugins,
     done: () => hooks["astro:config:done"]({ config }),
     // What data.ts, middleware.ts and route.ts get as options.
     resolved: () => JSON.parse(plugins[0].load("\0virtual:astro-needs/options").replace("export default ", "")),
@@ -82,4 +85,20 @@ test("a list from defineNeeds() can be read with any prefix", () => {
   const prefix: string = "REQ";
   const name: string = types[prefix].name; // `pnpm check` fails here if the type has only the literal keys
   assert.equal(name, "requirement");
+});
+
+test("pages of other integrations get the styles, only on the server side", () => {
+  const s = setup();
+  s.hooks["astro:routes:resolved"]({
+    routes: [
+      { type: "page", origin: "external", entrypoint: "node_modules/other/page.astro" },
+      { type: "page", origin: "project", entrypoint: "src/pages/index.astro" },
+      { type: "endpoint", origin: "external", entrypoint: "node_modules/other/data.js" },
+    ],
+  });
+  const css = s.plugins().find((p) => p.name === "astro-needs:css")!;
+  const code = (file: string, consumer = "server") => css.transform.call({ environment: { config: { consumer } } }, "page", fileURLToPath(new URL(`../${file}`, import.meta.url)))?.code;
+  assert.match(code("node_modules/other/page.astro") ?? "", /^import "[^"\\]*\/needs\.css";\npage$/);
+  for (const other of ["src/pages/index.astro", "node_modules/other/data.js", "node_modules/other/part.astro"]) assert.equal(code(other), undefined, other);
+  assert.equal(code("node_modules/other/page.astro", "client"), undefined);
 });
