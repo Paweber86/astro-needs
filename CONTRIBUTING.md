@@ -4,7 +4,6 @@ Thanks for helping! Bug reports, ideas and pull requests are all welcome.
 
 - **Found a bug?** [Open an issue](https://github.com/Paweber86/astro-needs/issues/new/choose) with a small example.
 - **Have an idea?** Open an issue before you write code, so no work is wasted. Small fixes can go straight to a pull request.
-- **Found a security problem?** See [SECURITY.md](SECURITY.md), please do not open an issue.
 
 ## Set up
 
