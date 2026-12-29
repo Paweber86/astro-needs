@@ -27,7 +27,7 @@ Then "### Export as PDF {#REQ-export}" defines a need and [[REQ-export]] links t
 /** Requirements, decisions and other items with IDs in Markdown: `{#ID}` defines one, `[[ID]]` links to it. */
 export default function needs(options: NeedsOptions = {}): AstroIntegration {
   let resolved: Resolved;
-  let plugin: HastPluginDefinition & { cacheKey: Pick<Resolved, "types" | "docs" | "directive"> & { version: string } };
+  let plugin: HastPluginDefinition & { cacheKey: Pick<Resolved, "types" | "docs" | "features"> & { version: string } };
   const active = () => Object.keys(resolved.types).length > 0;
   return {
     name: "astro-needs",
@@ -40,8 +40,7 @@ export default function needs(options: NeedsOptions = {}): AstroIntegration {
           base: config.base,
           trailingSlash: config.trailingSlash,
           format: config.build.format,
-          directive: false, // this and the next one are known in "astro:config:done"
-          smartPunctuation: true,
+          features: {}, // known in "astro:config:done"
           build: command === "build",
         };
 
@@ -74,13 +73,14 @@ export default function needs(options: NeedsOptions = {}): AstroIntegration {
         // Astro keeps the rendered Markdown of content collections until its config changes. It compares the config as JSON,
         // where the functions of a plugin are missing, so what marks.ts depends on is written out next to them.
         const { version } = createRequire(import.meta.url)("../package.json") as { version: string };
-        plugin = Object.assign(marks(resolved), { cacheKey: { version, types: resolved.types, docs: resolved.docs, directive: false } });
+        plugin = Object.assign(marks(resolved), { cacheKey: { version, types: resolved.types, docs: resolved.docs, features: {} } });
         updateConfig({
           markdown: {
             processor: satteri({
               ...processor.options,
               // `headingAttributes` is deprecated in favour of `attributes`, but that is no drop-in: it also reads `{…}` at the end of
-              // paragraphs, list items and table cells, so "GET /users/{id}" silently becomes "GET /users/". Also set in markdown.ts.
+              // paragraphs, list items and table cells, so "GET /users/{id}" silently becomes "GET /users/". A heading loses such an end
+              // with both; in `docs` the build reports it. Also set in markdown.ts.
               features: { ...processor.options.features, headingAttributes: true, wikilinks: true },
               hastPlugins: [plugin, ...(processor.options.hastPlugins ?? [])],
             }),
@@ -104,9 +104,9 @@ export default function needs(options: NeedsOptions = {}): AstroIntegration {
         ) {
           throw new Error("astro-needs: another integration replaced the Markdown processor, list needs() after it");
         }
-        resolved.directive = plugin.cacheKey.directive = Boolean(processor.options.features.directive);
-        // On unless switched off, as in Astro; `markdown.smartypants` is the deprecated way to do that.
-        resolved.smartPunctuation = processor.options.features.smartPunctuation ?? config.markdown.smartypants !== false;
+        // Put together as Astro does it; `markdown.gfm` and `markdown.smartypants` are the older way to set these two.
+        const { gfm, smartypants } = config.markdown;
+        resolved.features = plugin.cacheKey.features = { gfm: gfm !== false, smartPunctuation: smartypants !== false, ...processor.options.features };
       },
       "astro:build:start": () => {
         if (active()) loadAll(resolved);

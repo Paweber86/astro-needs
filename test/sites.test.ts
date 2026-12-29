@@ -123,16 +123,40 @@ function checkExtra(s: Site, page: string, target: string, id: string) {
   assert.ok(s.read(`${target}/index.html`).includes(`/${page}/#${anchor}"`), "the backlink leads to the heading");
 }
 
+// Every link of the package, to a need and back, leads to a page that exists and to a place on it.
+function checkAddresses(s: Site, base: string) {
+  let count = 0;
+  for (const page of s.pages()) {
+    const html = s.read(page);
+    const lists = [...html.matchAll(/<details class="need-refs">[\s\S]*?<\/details>/g)].join("");
+    for (const [, address] of (lists + [...html.matchAll(/<a class="need-ref[^>]*>/g)].join("")).matchAll(/ href="([^"]*)"/g)) {
+      const [folder, anchor] = address.slice(base.length).split("#");
+      const target = s.read(`${folder}index.html`);
+      if (anchor !== undefined) assert.ok(target.includes(` id="${anchor}"`), `${page}: ${address}`);
+      count++;
+    }
+  }
+  assert.ok(count > 5);
+}
+
+// Headings whose text on the page is not the text in the file.
+const odd = (id: string, more: string[]) =>
+  `---\ntitle: Odd\n---\n\n${["Press <kbd>Ctrl</kbd>", "Foo[^1]", "![logo](https://a.b/c.png) Name", "Cache -- why", "Cache -- why", ...more].map((title) => `## ${title}\n\nSee [[${id}]].`).join("\n\n")}\n\n[^1]: Note\n`;
+
 describe("sites with the packed package", { concurrency: 3 }, () => {
   test("plain Astro: links, backlinks, rows, two documentations, data", async () => {
     const s = site("plain", "plain-ok");
     s.write("src/content/docs/extra.md", extra("REQ-export"));
+    s.write("src/content/docs/odd.md", odd("REQ-export", []));
     await s.build();
+    checkAddresses(s, "/sub/");
+    assert.match(s.read("index.html"), /<h3 id="REQ-home"/);
+    assert.ok(!s.pages().some((page) => page.includes("draft")));
     checkExtra(s, "extra", "notes", "REQ-export");
     const decisions = cleanup(s.read("decisions/index.html"));
     assert.match(decisions, /<h3 id="ADR-001" class="need">Use my cache<\/h3>/);
     assert.match(decisions, /<a class="need-ref is-id" href="\/sub\/notes\/#REQ-export" title="Export as PDF">REQ-export<\/a>/);
-    assert.match(decisions, /Referenced in 2 places/);
+    assert.match(decisions, /Referenced in 3 places/);
     assert.match(decisions, /<a href="\/sub\/risks\/#R-001">/);
     assert.match(decisions, /\.need-refs/); // the CSS
     assert.doesNotMatch(decisions, /<script/);
@@ -144,7 +168,7 @@ describe("sites with the packed package", { concurrency: 3 }, () => {
     assert.match(mine, /href="\/sub\/decisions\/#ADR-001" title="Use my cache">why<\/a>/);
     assert.match(shop, /href="\/sub\/examples\/shop\/decisions\/#ADR-001" title="Use the shop&#39;s cache"/);
 
-    assert.match(s.read("list/index.html"), /<a href="\/sub\/examples\/shop\/decisions\/#ADR-001">ADR-001 Use the shop[^<]*<\/a> 2 Decision</);
+    assert.match(s.read("list/index.html"), /<a href="\/sub\/examples\/shop\/decisions\/#ADR-001">ADR-001 Use the shop[^<]*<\/a> 4 Decision</);
     const file = JSON.parse(s.read("needs.json"));
     assert.equal(file.project, "Shop");
     assert.equal(file.versions[""].needs["ADR-001"].docname, "decisions/index");
@@ -153,7 +177,7 @@ describe("sites with the packed package", { concurrency: 3 }, () => {
     // Second build: decisions.md is unchanged and comes from Astro's cache, its backlinks do not.
     s.edit("src/content/docs/risks.md", "Outage ([[ADR-001]])", "Outage");
     await s.build();
-    assert.match(s.read("decisions/index.html"), /Referenced in 1 place</);
+    assert.match(s.read("decisions/index.html"), /Referenced in 2 places</);
   });
 
   test("a changed config counts although Astro keeps the rendered Markdown", async () => {
@@ -170,6 +194,8 @@ describe("sites with the packed package", { concurrency: 3 }, () => {
   test("Starlight with MDX and boxes, needs() after and before starlight()", async () => {
     const s = site("starlight", "starlight-ok");
     s.write("src/content/docs/guides/extra.mdx", extra("ADR-001"));
+    s.write("src/content/docs/guides/odd.mdx", odd("ADR-001", ["S {/* c */}", "About {frontmatter.title}", "At 12:30 key:value"]));
+    s.write("src/content/docs/boxes.md", "---\ntitle: Boxes\n---\n\n:::note[See [[ADR-001]]]\n## Foo\n\nText.\n:::\n\n## Foo\n\nSee [[ADR-001]].\n");
     await s.build();
     checkStarlight(s);
     s.edit("astro.config.mjs", 'starlight({ title: "Demo" }),', "");
@@ -179,6 +205,8 @@ describe("sites with the packed package", { concurrency: 3 }, () => {
   });
 
   function checkStarlight(s: Site) {
+    checkAddresses(s, "/");
+    assert.match(s.read("boxes/index.html"), /<aside[^>]*>[\s\S]*?<a class="need-ref is-id" href="\/guides\/decisions\/#ADR-001"[\s\S]*?<\/aside>/);
     const home = cleanup(s.read("index.html"));
     const styles = [...home.matchAll(/<link rel="stylesheet" href="\/([^"]+)"/g)].map(([, file]) => s.read(file));
     assert.match(home + styles.join(""), /\.need-refs/);
@@ -206,6 +234,13 @@ describe("sites with the packed package", { concurrency: 3 }, () => {
     assert.match(await s.failure(), /examples\/shop\/notes\.md: unknown need "ADR-01", did you mean "ADR-001"\?/);
   });
 
+  test("a renamed section fails the build instead of dropping its needs", async () => {
+    const s = site("plain", "plain-renamed");
+    s.edit("src/content/docs/risks.md", "## Risks", "## Risk list");
+    s.edit("examples/shop/risks.md", "## Risks", "## Risk list");
+    assert.match(await s.failure(), /types\.R\.definedIn: there is no section "## Risks" in src\/content\/docs\/risks\.md or examples\/shop\/risks\.md/);
+  });
+
   test("without types: the site builds with a hint, getNeeds() says what is missing", async () => {
     const s = site("plain", "plain-no-types");
     assert.match(await s.failure({ NO_TYPES: "1" }), /getNeeds\(\) found no need types/);
@@ -231,14 +266,14 @@ describe("sites with the packed package", { concurrency: 3 }, () => {
             if (Date.now() > end) assert.fail(`${url}: ${page.status}, expected ${status} ${text}\n${log().slice(-2000)}`);
           }
         };
-        await until("decisions/", 200, /Referenced in 2 places/);
-        await until("list/", 200, /ADR-001 Use the shop[^<]*<\/a> 2 Decision</);
+        await until("decisions/", 200, /Referenced in 3 places/);
+        await until("list/", 200, /ADR-001 Use the shop[^<]*<\/a> 4 Decision</);
         s.edit("src/content/docs/risks.md", "Outage ([[ADR-001]])", "Outage");
-        await until("decisions/", 200, /Referenced in 1 place</);
+        await until("decisions/", 200, /Referenced in 2 places</);
         s.edit("src/content/docs/risks.md", "Outage", "Outage [[ADR-1x]]");
         await until("decisions/", 500, /risks\.md: unknown need/);
         s.edit("src/content/docs/risks.md", "Outage [[ADR-1x]]", "Outage ([[ADR-001]])");
-        await until("decisions/", 200, /Referenced in 2 places/);
+        await until("decisions/", 200, /Referenced in 3 places/);
         await until("live/", 500, /is rendered on demand[^\n]*add \\*"export const prerender = true\\*" to the page/);
         assert.equal((await get("empty")).status, 204);
         const island = /\/sub\/(_server-islands\/Island[^"']*)/.exec((await get("island/")).html);

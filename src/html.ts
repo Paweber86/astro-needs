@@ -19,7 +19,7 @@ export function backlinks(reg: Registry, id: string, href: Href): string {
     return found;
   };
   for (const link of reg.links) {
-    if (link.target !== id) continue;
+    if (link.target !== id || link.from === id) continue; // a need does not refer to itself
     const from = link.from ? reg.needs.get(link.from) : undefined;
     if (from) {
       const url = esc(href(from.slug, from.id));

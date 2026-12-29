@@ -1,7 +1,7 @@
 ---
 import { getCollection, render } from "astro:content";
 export const getStaticPaths = async () =>
-  (await getCollection("shop")).map((entry) => ({ params: { slug: entry.id }, props: { entry } }));
+  (await getCollection("shop")).map((entry) => ({ params: { slug: entry.id === "index" ? undefined : entry.id }, props: { entry } }));
 const { Content } = await render(Astro.props.entry);
 ---
 <html><body><main><Content /></main></body></html>

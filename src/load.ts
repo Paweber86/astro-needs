@@ -6,9 +6,10 @@ import { slug as slugify } from "github-slugger";
 import type { Href } from "./html.ts";
 import { readBlocks } from "./markdown.ts";
 import { isDocFile, type Resolved } from "./options.ts";
-import { buildRegistry, naming, type Registry, type Source } from "./registry.ts";
+import { buildRegistry, checkPlaces, naming, type Registry, type Source } from "./registry.ts";
 
-// Same as the default of Astro's glob() loader: the slug of a file is its path, the page of an index file its folder.
+// Same as the default of Astro's glob() loader: the slug of a file is its path, the page of an index file its folder. Only for the index
+// file at the top glob() says "index"; Starlight and the route in the README show it at the address of the folder, so it is "" here.
 function slugOf(file: string, frontmatter: Record<string, unknown>): string {
   if (frontmatter.slug) return String(frontmatter.slug).replace(/^\/+|\/+$/g, "");
   return file.replace(/\.mdx?$/, "").split("/").map((part) => slugify(part)).join("/").replace(/(^|\/)index$/, "");
@@ -23,7 +24,7 @@ const isFile = (file: string) => {
   }
 };
 
-function readDoc({ root, docs, directive }: Resolved, doc: number): Source[] {
+function readDoc({ root, docs, features }: Resolved, doc: number): Source[] {
   const { dir } = docs[doc];
   const folder = path.resolve(root, dir);
   return (fs.readdirSync(folder, { recursive: true }) as string[])
@@ -36,24 +37,24 @@ function readDoc({ root, docs, directive }: Resolved, doc: number): Source[] {
       // The title lookup reports nothing: buildRegistry reads the file again and names the error.
       const heading = () => {
         try {
-          return readBlocks(content, { mdx: file.endsWith(".mdx"), directive }).find((b) => b.type === "heading" && b.depth === 1);
+          return readBlocks(content, { mdx: file.endsWith(".mdx"), features }).find((b) => b.type === "heading" && b.depth === 1);
         } catch {
           return undefined;
         }
       };
       const first = frontmatter.title ? undefined : heading();
       const title = String(frontmatter.title || (first?.type === "heading" ? first.text : "") || path.basename(file).replace(/\.mdx?$/, ""));
-      return { slug: slugOf(file, frontmatter), title, source: content, path: file, file: at };
+      return { slug: slugOf(file, frontmatter), title, source: content, path: file, file: at, frontmatter };
     });
 }
 
 const cache = new Map<number, Registry>();
 
 // The checked needs of one documentation. `keep` during a build, where files do not change; the dev server reads them again.
-export function load(options: Resolved, doc: number, keep: boolean): Registry {
+export function load(options: Resolved, doc: number, keep: boolean, files?: Source[]): Registry {
   const known = keep && cache.get(doc);
   if (known) return known;
-  const registry = buildRegistry(readDoc(options, doc), options.types, options);
+  const registry = buildRegistry(files ?? readDoc(options, doc), options.types, options);
   if (keep) cache.set(doc, registry);
   return registry;
 }
@@ -61,7 +62,9 @@ export function load(options: Resolved, doc: number, keep: boolean): Registry {
 // Checks every documentation, so a mistake fails the build even if no page shows it.
 export function loadAll(options: Resolved): void {
   cache.clear();
-  options.docs.forEach((_, doc) => load(options, doc, true));
+  const docs = options.docs.map((_, doc) => readDoc(options, doc));
+  checkPlaces(docs, options);
+  docs.forEach((files, doc) => load(options, doc, true, files));
 }
 
 // Where a page is on the site, or a place in it. Same rules as Astro's own addresses.

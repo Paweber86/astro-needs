@@ -83,7 +83,8 @@ import { defineCollection } from "astro:content";
 import { glob } from "astro/loaders";
 
 export const collections = {
-  docs: defineCollection({ loader: glob({ pattern: "**/*.md", base: "src/content/docs" }) }),
+  // Without files and folders that start with "_": astro-needs does not read them.
+  docs: defineCollection({ loader: glob({ pattern: ["**/*.md", "!**/_*", "!**/_*/**"], base: "src/content/docs" }) }),
 };
 ```
 
@@ -94,7 +95,8 @@ import { getCollection, render } from "astro:content";
 
 export async function getStaticPaths() {
   const pages = await getCollection("docs");
-  return pages.map((page) => ({ params: { slug: page.id }, props: { page } }));
+  // index.md is the page of the folder itself
+  return pages.map((page) => ({ params: { slug: page.id === "index" ? undefined : page.id }, props: { page } }));
 }
 const { Content } = await render(Astro.props.page);
 ---
@@ -131,7 +133,7 @@ A type has these fields:
 | `label` | Explains the prefix, for example "Architecture decision". Default: the name with a capital letter. Not shown on the page: links carry it as `data-kind`, for your own CSS or scripts. |
 | `idStyle` | The ID the build suggests where one is missing: `"slug"` (default) from the title, `"number"` the next number. Matters only with `definedIn`, because elsewhere no ID is missing. |
 | `refStyle` | How `[[ID]]` reads: `"id"` (default) as a badge with the ID, `"name"` as the title with an icon. |
-| `definedIn` | `{ file, section }`: the only place that may define needs of this type. `file` is relative to `dir`, `section` is the title of a `##` heading. |
+| `definedIn` | `{ file, section }`: the only place that may define needs of this type. `file` is relative to `dir`, `section` is the title of a `##` heading. The build fails if none of the `docs` has this place. |
 | `rowTitle` | Needs are table rows instead of headings, see below. Requires `definedIn`. |
 | `fields` | Items like `- Status: accepted` that are read and checked, see below. |
 
@@ -204,14 +206,14 @@ ADR: {
 - Status: accepted
 ```
 
-The name of a field is in lower case, with `_` for spaces: `superseded_by` reads `Superseded by`. Values are compared without regard to case.
+The name of a field is in lower case, with `_` for spaces: `superseded_by` reads `Superseded by`. Values are compared without regard to case. `getNeeds()` gives them as written in the file, or with `values` as spelled there. An item without a value counts as missing.
 
 | Option | Meaning |
 |---|---|
 | `values` | The allowed values. |
-| `link` | A prefix: the value is one `[[ID]]` of that type. |
+| `link` | A prefix: the value is one `[[ID]]` of that type. Not together with `values`. |
 | `required` | `true`: every need of the type has the field. |
-| `when` | `{ field, value }`: the field must be there when that other field has that value, and must not be there otherwise. |
+| `when` | `{ field, value }`: the field must be there when that other field has that value, and must not be there otherwise. Not together with `required`. |
 
 ## Use the data
 
@@ -258,16 +260,19 @@ The defaults follow the `color-scheme` of the page.
 ## Limits
 
 - Pages with needs must be prerendered. On a page rendered on demand the links lead nowhere; the dev server shows an error for it.
-- Addresses follow the file name or the `slug` in the frontmatter, like Astro's `glob()` loader. A project with its own `generateId`, or a route that renames pages, gets wrong links.
+- Addresses follow the file name or the `slug` in the frontmatter, like Astro's `glob()` loader; `index.md` is the page of its folder, as in Starlight and in the route above. A project with its own `generateId`, or a route that names pages differently, gets wrong links.
 - With `build.format: "preserve"` the links have no `.html`; your host must serve such addresses.
-- Files and folders that start with `_` or `.` are ignored.
+- Only `.md` and `.mdx` files are read, and none that starts with `_` or `.` or stands in such a folder. Leave these out of the site too, as in the `pattern` above: links to needs on such a page lead nowhere. Starlight publishes files in folders that start with `_`.
 - In the `docs` folders, `[[…]]` is only for needs: any other one fails the build.
+- An ordinary Markdown link with an ID as its address, `[why](ADR-001)`, is no link to a need: it is not checked and leads nowhere. Write `[[ADR-001|why]]`.
+- A word in braces at the end of a heading, `## GET /users/{id}`, is read as an attribute and is missing on the page, in all `.md` files of the site. In the `docs` folders this fails the build. Write `\{id\}` or put it in backticks.
 - `[[…]]` and `{#…}` are switched on for all Markdown files of the site. Outside `docs` they are not checked, and `[[ID]]` leads nowhere.
 - A heading with a need ID inside a list, quote, `:::` box or component is an error: move it out. A table inside one of these defines no needs.
 - `mdx({ extendMarkdownConfig: false })` switches the syntax off in `.mdx` files: `[[ID]]` stays as text and `{#ID}` fails the build.
 - A link to a page that is only left out of the build, such as a Starlight draft, is not reported.
 - `{#ID}` in the wrong place is not reported inside HTML blocks.
 - Links are resolved in HTML pages. Content you put elsewhere, such as an RSS feed, keeps unresolved links.
+- With Astro's `experimental.incrementalBuild`, a page whose own file did not change keeps its old "Referenced in" list and link titles. Build with `astro build --force` before you publish.
 - Translated documentation is not supported yet: the same ID in two languages is a duplicate.
 - Not tried with adapters that run outside Node, such as Cloudflare.
 

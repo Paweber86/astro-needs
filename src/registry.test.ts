@@ -42,7 +42,6 @@ test("collects needs with title, body and location", () => {
     slug: "introduction-and-goals",
     chapterTitle: "Introduction and Goals",
     section: "Quality goals",
-    anchor: "quality-goals",
     body: "Invoices go out even if the payment provider is down.",
   });
 });
@@ -392,7 +391,7 @@ test("MDX: a misplaced {#ID} is named on the line the parser points to", () => {
 
 test("with directives a box is read as the page shows it", () => {
   const read = (source: string, directive: boolean) =>
-    buildRegistry([md("a.md", source)], { R: { name: "risk", label: "Risk", rowTitle: "Risk", definedIn: { file: "a.md", section: "Risks" } }, REQ: { name: "requirement", label: "Requirement" } }, { directive });
+    buildRegistry([md("a.md", source)], { R: { name: "risk", label: "Risk", rowTitle: "Risk", definedIn: { file: "a.md", section: "Risks" } }, REQ: { name: "requirement", label: "Requirement" } }, { features: { directive } });
   assert.throws(() => read(":::note\n### T {#REQ-a}\n:::", true), { message: "docs/a.md: {#REQ-a} stands in a list, quote, box or component, move the heading out of it to define a need" });
   assert.equal(read(":::note\n### T {#REQ-a}\n:::", false).needs.size, 1); // without directives these are two lines of text
   // ":::" directly after the last row ends the box; without directives it would be read as a row.
@@ -403,7 +402,7 @@ test("with directives a box is read as the page shows it", () => {
 
 // With directives on, "{#ID}" directly after one is its attribute, not text of the page.
 const withId = (source: string, directive = true) =>
-  buildRegistry([md("a.md", source)], { ADR: { name: "decision", label: "Decision" } }, { directive });
+  buildRegistry([md("a.md", source)], { ADR: { name: "decision", label: "Decision" } }, { features: { directive } });
 const nothing = (id: string) => ({ message: `docs/a.md: {#${id}} defines nothing here, write [[${id}]] to link to it` });
 
 test("an ID on a box is reported", () => {
@@ -439,7 +438,6 @@ test("[[ID|text]] in a table needs a backslash before the |", () => {
     table("`[[REQ-a\\|x]]`"),
     table("`[[REQ-a|x]]`"),
     table("\\[[REQ-a|x]]"),
-    table("[[other|x]]"),
     table("[[REQ-a | x"),
     "```\n| [[REQ-a|x]] |\n```",
   ];
@@ -447,6 +445,51 @@ test("[[ID|text]] in a table needs a backslash before the |", () => {
     const message = `docs/${path}: in a table write [[REQ-a\\|…]] with a backslash, because | ends the cell`;
     assert.deepEqual(read(table("[[REQ-a\\|the cache]]"), path).links.map((l) => l.target), ["REQ-a"]);
     for (const source of wrong) assert.throws(() => read(source, path), { message }, source);
+    assert.throws(() => read(table("[[other|x]]"), path), { message: `docs/${path}: [[other|…]] is not a need ID; use a normal Markdown link` });
     for (const source of fine) assert.deepEqual(read(source, path).links, [], source);
   }
+});
+
+// One decision with these fields and this text below its heading.
+const decision = (fields: NeedType["fields"], body: string) => buildRegistry([md("a.md", `### T {#ADR-1}\n\n${body}`)], { ADR: { name: "decision", fields } }).needs.get("ADR-1");
+
+test("the body is the first paragraph, also after the fields", () => {
+  assert.equal(decision({ status: {} }, "- Status: x\n\nText.\n\nMore.")?.body, "Text.");
+  assert.equal(decision({}, "Text.\n\nMore.")?.body, "Text.");
+  assert.equal(decision({}, "## Other\n\nText.")?.body, "");
+});
+
+test("a field keeps the value as written, or as spelled in `values`", () => {
+  assert.deepEqual(decision({ owner: {}, status: { values: ["Accepted"] } }, "- Owner: Alice Smith\n- Status: accepted")?.fields, { owner: "Alice Smith", status: "Accepted" });
+  const when = { field: "status", value: "OLD" };
+  assert.deepEqual(decision({ status: {}, by: { when } }, "- Status: Old\n- By: x")?.fields, { status: "Old", by: "x" });
+});
+
+test("an empty field is missing", () => {
+  const missing = { message: 'docs/a.md: ADR-1 has no Owner, add "- Owner: …" to the first list below its heading' };
+  assert.throws(() => decision({ owner: { required: true } }, "- Owner:"), missing);
+  assert.throws(() => decision({ owner: { required: true } }, "- Owner:  "), missing);
+  assert.throws(() => decision({ status: {}, by: { when: { field: "status", value: "old" } } }, "- Status: old\n- By:"), /ADR-1 is old, add "- By: …"/);
+  assert.equal(decision({ owner: {} }, "- Owner:")?.fields, undefined);
+});
+
+test("a field whose condition has no value says so", () => {
+  assert.throws(() => decision({ status: {}, by: { when: { field: "status", value: "old" } } }, "- By: x"), { message: 'docs/a.md: ADR-1 has "By", but it has no Status; set "- Status: old"' });
+});
+
+const risks = (table: string) => buildRegistry([md("a.md", `## Why {#REQ-a}\n\n## Risks\n\n${table}`)], { R: { name: "risk", rowTitle: "Risk", definedIn: { file: "a.md", section: "Risks" } }, REQ: { name: "requirement" } });
+
+test("references in the header of a need table are checked and counted", () => {
+  assert.deepEqual(risks("| ID | Risk | For [[REQ-a]] |\n|---|---|---|\n| R-1 | x | y |").links.map((l) => [l.target, l.from]), [["REQ-a", undefined]]);
+  assert.throws(() => risks("| ID | Risk | [[REQ-b]] |\n|---|---|---|\n| R-1 | x | y |"), /unknown need "REQ-b"/);
+});
+
+test("brackets stay in the title of a row unless they hold references of that row", () => {
+  const title = (cell: string) => risks(`| ID | Risk |\n|---|---|\n| R-1 | ${cell} |\n| R-12 | x |`).needs.get("R-1")?.title;
+  assert.equal(title("Resistor (R-12) burns"), "Resistor (R-12) burns");
+  assert.equal(title("Outage ([[R-12]], [[REQ-a]]) (soon)"), "Outage (soon)");
+});
+
+test("a {word} lost at the end of a heading is reported", () => {
+  assert.throws(() => decision({}, "#### GET /users/{id}"), { message: "docs/a.md: {id} at the end of a heading would be missing on the page, write \\{id\\}" });
 });

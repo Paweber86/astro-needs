@@ -101,12 +101,12 @@ test("wrong shapes and value types are named", () => {
   fails({ types: { REQ }, docs: [{ dir: 3, url: "/" }] }, 'docs[0]: "dir" is a text');
 });
 
-test("values and when values are compared in lower case", () => {
-  const options = { types: { REQ: { ...REQ, fields: { status: { values: ["Accepted"] }, by: { when: { field: "status", value: "Accepted" } } } } } };
+test("values and when values are trimmed and keep their case", () => {
+  const options = { types: { REQ: { ...REQ, fields: { status: { values: [" Accepted "] }, by: { when: { field: "status", value: " accepted " } } } } } };
   const { types } = resolveOptions(options, root);
-  assert.deepEqual(types.REQ.fields?.status?.values, ["accepted"]);
+  assert.deepEqual(types.REQ.fields?.status?.values, ["Accepted"]);
   assert.deepEqual(types.REQ.fields?.by?.when, { field: "status", value: "accepted" });
-  assert.deepEqual(options.types.REQ.fields.status.values, ["Accepted"]);
+  assert.deepEqual(options.types.REQ.fields.status.values, [" Accepted "]);
 });
 
 test("compares folders by their resolved paths", () => {
@@ -120,34 +120,22 @@ test("folder names differ in case only on Windows", { skip: process.platform !==
   assert.throws(() => resolveOptions({ types: { REQ }, docs: [{ dir: "src", url: "/" }, { dir: "SRC", url: "/b/" }] }, root), { message: 'astro-needs: docs[1]: "SRC" is listed twice' });
 });
 
-test("null counts as not given", () => {
-  const given = (options: object) => resolveOptions(options as NeedsOptions, root);
-  assert.deepEqual(given({ types: null, docs: null, project: null }), given({}));
-  const withNulls = {
-    types: {
-      REQ: {
-        name: "requirement",
-        label: "Requirement",
-        definedIn: null,
-        idStyle: null,
-        refStyle: null,
-        rowTitle: null,
-        fields: { status: { values: ["open"], link: null, required: null, when: null }, b: { link: null, required: null, when: { field: "status", value: "open" } } },
-      },
-    },
-    docs: null,
-    project: null,
-  };
-  const without = { types: { REQ: { name: "requirement", label: "Requirement", fields: { status: { values: ["open"] }, b: { when: { field: "status", value: "open" } } } } } };
-  assert.deepEqual(given(withNulls), given(without));
+test("null is a wrong value like any other", () => {
+  const fails = (options: object, message: RegExp) => assert.throws(() => resolveOptions(options as unknown as NeedsOptions, root), { message });
+  fails({ types: null }, /^astro-needs: types: use/);
+  fails({ types: { REQ }, docs: null }, /^astro-needs: docs: use a list/);
+  fails({ project: null }, /"project" is a text$/);
+  for (const key of ["label", "definedIn", "idStyle", "refStyle", "rowTitle", "fields"]) fails({ types: { REQ: { ...REQ, [key]: null } } }, new RegExp(key));
+  for (const key of ["values", "link", "required", "when"]) fails({ types: { REQ: { ...REQ, fields: { a: { [key]: null } } } } }, new RegExp(key));
 });
 
-test("link values keep their case, when values are trimmed", () => {
-  const { types } = resolveOptions({ types: { REQ: { ...REQ, fields: { by: { link: "REQ" }, b: { when: { field: "by", value: "REQ-001" } } } } } }, root);
-  assert.deepEqual(types.REQ.fields?.b?.when, { field: "by", value: "REQ-001" });
-  const trimmed = resolveOptions({ types: { REQ: { ...REQ, fields: { status: { values: [" Open "] }, by: { link: "REQ" }, b: { when: { field: "status", value: " Open " } } } } } }, root);
-  assert.deepEqual(trimmed.types.REQ.fields?.status?.values, ["open"]);
-  assert.deepEqual(trimmed.types.REQ.fields?.b?.when, { field: "status", value: "open" });
+test("field options that contradict each other are named", () => {
+  const fails = (fields: object, message: string) => assert.throws(() => resolveOptions({ types: { REQ: { ...REQ, fields } } } as NeedsOptions, root), { message: `astro-needs: types.REQ.fields.${message}` });
+  const status = { values: ["Accepted", "superseded"] };
+  fails({ status, by: { when: { field: "status", value: "superceded" } } }, 'by.when: "status" is never "superceded", use "Accepted" or "superseded"');
+  fails({ status, by: { required: true, when: { field: "status", value: "superseded" } } }, 'by: use "required" or "when", not both');
+  fails({ by: { link: "REQ", values: ["REQ-a"] } }, 'by: use "link" or "values", not both');
+  resolveOptions({ types: { REQ: { ...REQ, fields: { status, by: { required: false, when: { field: "status", value: " accepted " } } } } } }, root);
 });
 
 test("link and required must be of the right type", () => {

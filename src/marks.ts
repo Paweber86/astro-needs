@@ -2,7 +2,7 @@ import { fileURLToPath } from "node:url";
 import type { HastPluginDefinition } from "satteri";
 import { readBlocks, wikiTarget } from "./markdown.ts";
 import { locate, type Resolved } from "./options.ts";
-import { definedPrefix, type NeedType } from "./registry.ts";
+import { definedPrefix, inSections, rowPrefix } from "./registry.ts";
 
 type Element = { type: string; tagName?: string; properties?: Record<string, unknown>; children?: Element[]; position?: { start: { offset?: number } } };
 
@@ -17,19 +17,13 @@ const element = (tagName: string, properties: Record<string, string | string[]>,
 // reads it, so a section is the same text there and here. Tables are found by their place in the source, not by their count: the page
 // may have more or other tables at the top level (plugins run before this one), and then a count would shift.
 // Without such a type nothing is read; an unreadable file marks no rows.
-function rowPrefixes(types: Record<string, NeedType>, file: string, source: string, read: { mdx: boolean; directive: boolean }): Map<number, string> {
+function rowPrefixes({ types, features }: Resolved, file: string, source: string, mdx: boolean): Map<number, string> {
   const prefixes = new Map<number, string>();
   if (!Object.values(types).some((t) => t.rowTitle && t.definedIn?.file === file)) return prefixes;
   try {
-    let section = "";
-    for (const block of readBlocks(source, read)) {
-      if (block.type === "heading") {
-        if (block.depth === 1) section = "";
-        if (block.depth === 2) section = block.text;
-      } else if (block.type === "table") {
-        const prefix = Object.keys(types).find((p) => types[p].rowTitle && types[p].definedIn?.file === file && types[p].definedIn?.section === section);
-        if (prefix) prefixes.set(block.start, prefix);
-      }
+    for (const { block, section } of inSections(readBlocks(source, { mdx, features }))) {
+      const prefix = block.type === "table" && rowPrefix(types, file, section);
+      if (prefix) prefixes.set(block.start, prefix);
     }
   } catch {
     prefixes.clear();
@@ -43,7 +37,7 @@ export function marks(options: Resolved): HastPluginDefinition {
   const { types } = options;
   return {
     name: "astro-needs",
-    // Tables are matched to the source by their offset, so the tree needs its positions.
+    // Tables and links are matched to the source by their offset, so the tree needs its positions.
     options: { position: true },
     before(root, ctx) {
       const place = ctx.fileURL && locate(options, fileURLToPath(ctx.fileURL));
@@ -52,10 +46,12 @@ export function marks(options: Resolved): HastPluginDefinition {
       const isNeed = (id: unknown): id is string => typeof id === "string" && definedPrefix(id, types) !== undefined;
       type Node = Parameters<typeof ctx.setProperty>[0];
 
+      // Only a wikilink, `[[ID]]`: the registry checks and counts no other link. One made by a plugin has no place in the source.
+      const isWikilink = ({ position }: Element) => position?.start.offset === undefined || ctx.source.startsWith("[[", position.start.offset);
       const markLinks = (node: Element) => {
         for (const child of node.children ?? []) {
           const href = child.properties?.href;
-          if (child.tagName === "a" && isNeed(href)) {
+          if (child.tagName === "a" && isNeed(href) && isWikilink(child)) {
             if (wikiTarget(href) !== href) ctx.setProperty(child as Node, "href", wikiTarget(href));
             ctx.setProperty(child as Node, "data-need-doc", doc);
           }
@@ -77,8 +73,8 @@ export function marks(options: Resolved): HastPluginDefinition {
         }
       };
       // A table is marked where the source has it, so tables that only the page has (in a directive box) shift nothing.
-      // `options.directive` is set after marks() is called (see integration.ts), so it is read here.
-      const rows = rowPrefixes(types, place.path, ctx.source, { mdx: ctx.sourceFormat === "mdx", directive: options.directive });
+      // `options.features` is set after marks() is called (see integration.ts), so it is read here.
+      const rows = rowPrefixes(options, place.path, ctx.source, ctx.sourceFormat === "mdx");
       for (const node of root.children as Element[]) {
         const prefix = node.tagName === "table" ? rows.get(node.position?.start.offset ?? -1) : undefined;
         if (prefix) markRows(node, prefix);

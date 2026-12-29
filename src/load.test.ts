@@ -15,7 +15,7 @@ const write = (file: string, text: string) => {
 const options: Resolved = {
   types: { REQ: { name: "requirement", label: "Requirement" } },
   docs: [{ dir: "docs", url: "/" }, { dir: "shop", url: "/examples/shop/" }],
-  project: "", root, base: "/", trailingSlash: "ignore", format: "directory", directive: false, smartPunctuation: true, build: false,
+  project: "", root, base: "/", trailingSlash: "ignore", format: "directory", features: {}, build: false,
 };
 
 test("reads the files of one documentation with Astro's slugs and a title", () => {
@@ -128,4 +128,20 @@ test("the home page has no trailing slash with trailingSlash never and a base, i
     }
     for (const trailingSlash of ["never", "ignore", "always"] as const) assert.equal(hrefOf({ ...options, format, trailingSlash }, 0)(""), "/", `${format} ${trailingSlash}`);
   }
+});
+
+test("a build fails if the place of a type exists in no documentation", () => {
+  const at = (file: string, section: string): Resolved => ({
+    ...options,
+    docs: [{ dir: "one", url: "/" }, { dir: "two", url: "/two/" }],
+    types: { ...options.types, R: { name: "risk", rowTitle: "Risk", definedIn: { file, section } } },
+  });
+  write("one/a.md", "## A {#REQ-a}\n\n[[R-001]]"); // the unknown link is not the cause and is not named
+  write("one/risks.md", "## Risk list\n\n| ID | Risk |\n|---|---|\n| R-001 | x |");
+  write("two/other.md", "## Risks");
+  assert.throws(() => loadAll(at("risks.md", "Risks")), { message: 'astro-needs: types.R.definedIn: there is no section "## Risks" in one/risks.md' });
+  assert.throws(() => loadAll(at("risk.md", "Risks")), { message: 'astro-needs: types.R.definedIn: there is no file "risk.md" in one or two' });
+  loadAll(at("risks.md", "Risk list"));
+  write("one/a.md", "text");
+  loadAll(at("other.md", "Risks")); // empty, and only in one of them: fine
 });

@@ -15,7 +15,7 @@ const options: Resolved = {
     R: { name: "risk", label: "Risk", rowTitle: "Risk", definedIn: { file: "risks.md", section: "What's risky" } },
   },
   docs: [{ dir: "docs", url: "/" }, { dir: "shop", url: "/shop/" }],
-  project: "", root, base: "/", trailingSlash: "ignore", format: "directory", directive: false, smartPunctuation: true, build: false,
+  project: "", root, base: "/", trailingSlash: "ignore", format: "directory", features: {}, build: false,
 };
 // Features as Starlight turns them on: directives make boxes (":::note") that hold tables.
 const DIRECTIVES = { gfm: true, headingAttributes: true, wikilinks: true, smartPunctuation: true, directive: true };
@@ -37,9 +37,9 @@ const renderMdx = async (source: string, file: string, opts: Resolved) =>
 const mdxOptions: Resolved = { ...options, types: { ...options.types, R: { ...options.types.R, definedIn: { file: "risks.mdx", section: "What's risky" } } } };
 const refs = (id: string, doc = 0) => `<needs-refs data-doc="${doc}" data-id="${id}"></needs-refs>`;
 
-test("marks links with their documentation, also in tables, but no other links", async () => {
-  assert.equal(await render("[[ADR-1]] [why](ADR-1) [x](https://a.b) [y](adr-1)", "shop/a.md"),
-    '<p><a href="ADR-1" data-need-doc="1">ADR-1</a> <a href="ADR-1" data-need-doc="1">why</a> <a href="https://a.b">x</a> <a href="adr-1">y</a></p>');
+test("marks wikilinks with their documentation, also in tables, but no other links", async () => {
+  assert.equal(await render("é😀 [[ADR-1]] [[ADR-1|why]] [x](https://a.b) [y](ADR-1)", "shop/a.md"),
+    '<p>é😀 <a href="ADR-1" data-need-doc="1">ADR-1</a> <a href="ADR-1" data-need-doc="1">why</a> <a href="https://a.b">x</a> <a href="ADR-1">y</a></p>');
   assert.match(await render("| A |\n|---|\n| [[ADR-1]] |"), /<td><a href="ADR-1" data-need-doc="0">/);
 });
 
@@ -78,7 +78,7 @@ test("a table row in the right section becomes a link target with a badge", asyn
 test("a table in a box is no need table where directives make boxes", async () => {
   const table = (id: string) => `| ID | Risk |\n|---|---|\n| ${id} | Outage |`;
   const source = `## What's risky\n\n:::note\n${table("R-002")}\n:::\n\n${table("R-001")}`;
-  const html = await render(source, "docs/risks.md", { ...options, directive: true }, { directive: true });
+  const html = await render(source, "docs/risks.md", { ...options, features: { directive: true } }, { directive: true });
   assert.match(html, /<tr id="R-001">/);
   assert.doesNotMatch(html, /id="R-002"/); // no plugin draws boxes here, so their content is not on the page
 });
@@ -119,7 +119,7 @@ test("the references of a need at the end of a file come before the footnotes", 
 
 test("links and need headings in MDX, also inside a component", async () => {
   // hastToHtml leaves out what is inside a component, so the links are read from the tree.
-  const tree = await mdxToHast("### Cache {#ADR-1}\n\n<Note>\n\n[why](ADR-1)\n\n</Note>\n", {
+  const tree = await mdxToHast("### Cache {#ADR-1}\n\n<Note>\n\n[[ADR-1|why]] [no need](ADR-1)\n\n</Note>\n", {
     features: { gfm: true, headingAttributes: true, wikilinks: true },
     fileURL: pathToFileURL(path.join(root, "docs/a.mdx")),
     hastPlugins: [marks(options)],
@@ -127,7 +127,7 @@ test("links and need headings in MDX, also inside a component", async () => {
   assert.match(hastToHtml(tree), /<h3 id="ADR-1" class="need">Cache<\/h3>/);
   const linksIn = (node: { tagName?: string; properties?: Record<string, unknown>; children?: unknown[] }): unknown[] =>
     node.tagName === "a" ? [node.properties] : ((node.children ?? []) as typeof node[]).flatMap(linksIn);
-  assert.deepEqual(linksIn(tree as Parameters<typeof linksIn>[0]), [{ href: "ADR-1", "data-need-doc": "0" }]);
+  assert.deepEqual(linksIn(tree as Parameters<typeof linksIn>[0]), [{ href: "ADR-1", "data-need-doc": "0" }, { href: "ADR-1" }]);
 });
 
 test("tables in a directive box do not shift the rows of the tables after them", async () => {

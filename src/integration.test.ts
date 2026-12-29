@@ -10,7 +10,7 @@ const REPLACED = { message: "astro-needs: another integration replaced the Markd
 function setup(command = "build") {
   const integration = needs({ types: { REQ: { name: "requirement", label: "Requirement" } }, docs: [{ dir: ".", url: "/" }] });
   const hooks = integration.hooks as unknown as Hooks;
-  const config = { root: new URL("../", import.meta.url), base: "/", trailingSlash: "ignore", build: { format: "directory" }, markdown: { processor: satteri(), smartypants: undefined as boolean | undefined } };
+  const config = { root: new URL("../", import.meta.url), base: "/", trailingSlash: "ignore", build: { format: "directory" }, markdown: { processor: satteri(), smartypants: undefined as boolean | undefined, gfm: undefined as boolean | undefined } };
   let plugins: { load: (id: string) => string }[] = [];
   hooks["astro:config:setup"]({
     config,
@@ -37,9 +37,9 @@ test("accepts its own processor, also after another integration added to it", ()
   s.config.markdown.processor.options.features.directive = true;
   s.config.markdown.processor.options.hastPlugins.push({ name: "later", text: () => {} });
   s.done();
-  assert.equal(s.resolved().directive, true);
-  const [plugin] = s.config.markdown.processor.options.hastPlugins as unknown as { cacheKey: { directive: boolean } }[];
-  assert.equal(plugin.cacheKey.directive, true);
+  assert.equal(s.resolved().features.directive, true);
+  const [plugin] = s.config.markdown.processor.options.hastPlugins as unknown as { cacheKey: { features: { directive: boolean } } }[];
+  assert.equal(plugin.cacheKey.features.directive, true);
 });
 
 test("fails when a later integration replaced the processor or dropped what it needs", () => {
@@ -61,17 +61,20 @@ test("knows from the command whether the files stay as they are", () => {
   for (const [command, build] of [["build", true], ["dev", false]] as const) assert.equal(setup(command).resolved().build, build);
 });
 
-test("knows how the site shows punctuation: on by default, else as the processor or markdown.smartypants says", () => {
+test("knows the features of the site: Astro's defaults, else as the processor or the older options say", () => {
   const seen = (change: (markdown: ReturnType<typeof setup>["config"]["markdown"]) => void) => {
     const s = setup();
     change(s.config.markdown);
     s.done();
-    return s.resolved().smartPunctuation;
+    return s.resolved().features;
   };
-  assert.equal(seen(() => {}), true);
-  assert.equal(seen((m) => (m.smartypants = false)), false);
-  assert.equal(seen((m) => (m.processor.options.features.smartPunctuation = false)), false);
-  assert.deepEqual(seen((m) => (m.processor.options.features.smartPunctuation = { dashes: false })), { dashes: false });
+  const defaults = { gfm: true, smartPunctuation: true, headingAttributes: true, wikilinks: true };
+  assert.deepEqual(seen(() => {}), defaults);
+  assert.deepEqual(seen((m) => (m.gfm = false)), { ...defaults, gfm: false });
+  assert.deepEqual(seen((m) => (m.processor.options.features.math = true)), { ...defaults, math: true });
+  assert.deepEqual(seen((m) => (m.smartypants = false)), { ...defaults, smartPunctuation: false });
+  assert.deepEqual(seen((m) => (m.processor.options.features.smartPunctuation = false)), { ...defaults, smartPunctuation: false });
+  assert.deepEqual(seen((m) => (m.processor.options.features.smartPunctuation = { dashes: false })), { ...defaults, smartPunctuation: { dashes: false } });
 });
 
 test("a list from defineNeeds() can be read with any prefix", () => {

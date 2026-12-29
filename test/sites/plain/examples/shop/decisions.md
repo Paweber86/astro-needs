@@ -6,4 +6,4 @@ title: Decisions
 
 ### Use the shop's cache {#ADR-001}
 
-Because of [[REQ-export]].
+Because of [[REQ-export]] and [[REQ-home]].

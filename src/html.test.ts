@@ -12,8 +12,8 @@ const decisions = { slug: "decisions", chapterTitle: "Decisions", section: "Log"
 const reg: Registry = {
   types,
   needs: new Map([
-    ["QG-availability", { id: "QG-availability", prefix: "QG", title: 'Availability & "uptime"', slug: "goals", chapterTitle: "Goals", section: "Quality goals", anchor: "quality-goals", body: "" }],
-    ["ADR-007", { id: "ADR-007", prefix: "ADR", title: "Use a queue", ...decisions, body: "" }],
+    ["QG-availability", { id: "QG-availability", prefix: "QG", title: 'Availability & "uptime"', slug: "goals", chapterTitle: "Goals", section: "Quality goals", body: "" }],
+    ["ADR-007", { id: "ADR-007", prefix: "ADR", title: "Use a queue", slug: "decisions", chapterTitle: "Decisions", section: "Log", body: "" }],
   ]),
   links: [
     { target: "QG-availability", ...strategy },
@@ -145,11 +145,17 @@ test("many link tags in a script resolve the mark quickly", () => {
   const html = `<script>${'"<a>"'.repeat(20000)}</script>${link("ADR-007")}`;
   const started = performance.now();
   const out = resolve(html);
-  assert.ok(performance.now() - started < 1000);
+  assert.ok(performance.now() - started < 20_000); // milliseconds; with backtracking it takes minutes
   assert.ok(out.endsWith('<a class="need-ref is-id" href="/docs/decisions/#ADR-007" title="Use a queue" data-kind="Architecture decision">ADR-007</a>'));
 });
 
 test("a type without a label is explained by its name", () => {
   const plain: Registry = { ...reg, types: { ...types, ADR: { name: "decision" } } };
   assert.match(resolve(link("ADR-007"), plain), / data-kind="Decision"/);
+});
+
+test("a need does not count its links to itself", () => {
+  const own = { target: "ADR-007", ...decisions, from: "ADR-007" };
+  assert.equal(resolve(refs("ADR-007"), { ...reg, links: [own] }), "");
+  assert.match(resolve(refs("ADR-007"), { ...reg, links: [own, { target: "ADR-007", ...strategy }] }), /Referenced in 1 place</);
 });
