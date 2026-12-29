@@ -23,12 +23,9 @@ git config user.name "github-actions[bot]"
 git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
 git commit -m "chore: release $TAG" package.json CHANGELOG.md
 git tag "$TAG"
+git show --format=%s
+if [ "${TRIAL:-}" = true ]; then DRY_RUN=--dry-run; fi
 # Rejected as a whole if `main` moved on in the meantime: start the release again.
-if [ "${TRIAL:-}" = true ]; then
-  git show --format=%s
-  git push --dry-run --atomic origin HEAD:main "$TAG"
-else
-  git push --atomic origin HEAD:main "$TAG"
-fi
+git push ${DRY_RUN:-} --atomic origin HEAD:main "$TAG"
 
 echo "tag=$TAG" >> "$GITHUB_OUTPUT"

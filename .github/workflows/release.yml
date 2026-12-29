@@ -7,12 +7,13 @@ on:
         description: "Trial: do everything, but write and publish nothing"
         type: boolean
         default: false
-concurrency: release
+# Own group for trials: a new run replaces a waiting one of the same group.
+concurrency: release${{ inputs.trial && '-trial' || '' }}
 permissions: {}
 jobs:
   # Two pull requests can be green on their own and still break each other on `main`.
   ci:
-    if: github.ref == 'refs/heads/main' || inputs.trial
+    if: github.ref == 'refs/heads/main' # a trial too: these jobs may write and publish
     permissions:
       contents: read
     uses: ./.github/workflows/ci.yml
