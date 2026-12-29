@@ -1,4 +1,5 @@
 import { createRequire } from "node:module";
+import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { isSatteriProcessor, satteri } from "@astrojs/markdown-satteri";
 import type { AstroIntegration } from "astro";
@@ -14,6 +15,8 @@ export type { FieldType, IdStyle, NeedType, RefStyle } from "./registry.ts";
 const OPTIONS = "virtual:astro-needs/options";
 const LOAD = "virtual:astro-needs/load";
 
+const CSS = fileURLToPath(new URL("../needs.css", import.meta.url)).replaceAll("\\", "/");
+
 const EXAMPLE = `no need types configured, so nothing happens yet. Add one in astro.config.mjs:
 
   needs({
@@ -28,6 +31,7 @@ Then "### Export as PDF {#REQ-export}" defines a need and [[REQ-export]] links t
 export default function needs(options: NeedsOptions = {}): AstroIntegration {
   let resolved: Resolved;
   let plugin: HastPluginDefinition & { cacheKey: Pick<Resolved, "types" | "docs" | "features"> & { version: string } };
+  const injected = new Set<string>(); // files of the pages other integrations add, such as Starlight's
   const active = () => Object.keys(resolved.types).length > 0;
   return {
     name: "astro-needs",
@@ -60,6 +64,16 @@ export default function needs(options: NeedsOptions = {}): AstroIntegration {
                 },
                 load: (id: string) => (id === `\0${OPTIONS}` ? `export default ${JSON.stringify(resolved)}` : undefined),
               },
+              {
+                // Since 7.5.3 Astro leaves these pages out of injectScript("page-ssr"), see below. This one can go once it no longer does;
+                // a page that gets the import twice has the styles once.
+                name: "astro-needs:css",
+                enforce: "post",
+                transform(code: string, id: string) {
+                  if (this.environment.config.consumer !== "server" || !injected.has(id.split("?")[0].replaceAll("\\", "/"))) return undefined;
+                  return { code: `import ${JSON.stringify(CSS)};${code}`, map: null }; // same line, so the source map keeps its line numbers
+                },
+              },
             ],
           },
         });
@@ -89,6 +103,13 @@ export default function needs(options: NeedsOptions = {}): AstroIntegration {
         addMiddleware({ entrypoint: new URL("./middleware.js", import.meta.url), order: "post" });
         injectRoute({ pattern: "/needs.json", entrypoint: new URL("./route.js", import.meta.url), prerender: true });
         injectScript("page-ssr", 'import "astro-needs/needs.css";');
+      },
+      "astro:routes:resolved": ({ routes }) => {
+        injected.clear();
+        if (!active()) return;
+        for (const { type, origin, entrypoint } of routes) {
+          if (type === "page" && origin === "external") injected.add(path.resolve(resolved.root, entrypoint).replaceAll("\\", "/"));
+        }
       },
       // Other integrations may have changed the addresses and the Markdown processor.
       "astro:config:done": ({ config }) => {
