@@ -1,0 +1,4 @@
+/* Keeps the place of the scrollbar free, so short pages do not shift sideways. */
+html {
+  scrollbar-gutter: stable;
+}

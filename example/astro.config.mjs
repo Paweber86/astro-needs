@@ -10,6 +10,7 @@ export default defineConfig({
   integrations: [
     starlight({
       title: "astro-needs example",
+      customCss: ["./src/styles/custom.css"],
       social: [{ icon: "github", label: "GitHub", href: repo }],
       editLink: { baseUrl: `${repo}/blob/main/example/` },
       sidebar: [
