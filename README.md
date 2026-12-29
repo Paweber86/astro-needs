@@ -23,6 +23,8 @@ Serves [[REQ-export]].
 
 The site gets plain HTML and CSS, no JavaScript.
 
+**[See it live](https://paweber86.github.io/astro-needs/)** in a small example site, made from the folder [`example`](https://github.com/Paweber86/astro-needs/tree/main/example).
+
 ## Setup
 
 ```sh

@@ -1,0 +1,32 @@
+---
+import StarlightPage from "@astrojs/starlight/components/StarlightPage.astro";
+import { getNeeds } from "astro-needs/data";
+
+const { needs, links } = getNeeds();
+const rows = [...needs.values()].map((need) => ({
+  ...need,
+  linkedFrom: [...new Set(links.filter((link) => link.target === need.id && link.from).map((link) => link.from!))],
+}));
+---
+<StarlightPage
+  frontmatter={{
+    title: "Overview",
+    description: "All needs of this site in one table.",
+    editUrl: "https://github.com/Paweber86/astro-needs/blob/main/example/src/pages/overview.astro",
+  }}
+>
+  <p>Nobody writes this table by hand: the page reads all needs with <code>getNeeds()</code>.</p>
+  <table>
+    <thead><tr><th>ID</th><th>Title</th><th>Status</th><th>Linked from</th></tr></thead>
+    <tbody>
+      {rows.map((need) => (
+        <tr>
+          <td><a href={need.url}>{need.id}</a></td>
+          <td>{need.title}</td>
+          <td>{need.fields?.status}</td>
+          <td>{need.linkedFrom.map((id, i) => <>{i > 0 && ", "}<a href={needs.get(id)!.url}>{id}</a></>)}</td>
+        </tr>
+      ))}
+    </tbody>
+  </table>
+</StarlightPage>

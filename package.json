@@ -41,6 +41,7 @@
     "check": "tsc --noEmit",
     "test": "node --test \"src/**/*.test.ts\"",
     "test:sites": "pnpm build && node --test \"test/*.test.ts\"",
+    "example": "pnpm build && pnpm --dir example dev",
     "prepack": "pnpm build"
   },
   "engines": {

@@ -1,0 +1,14 @@
+{
+  "name": "astro-needs-example",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "astro dev",
+    "build": "astro build"
+  },
+  "devDependencies": {
+    "@astrojs/starlight": "^0.43.4",
+    "astro": "^7.5.2",
+    "astro-needs": "workspace:*"
+  }
+}
