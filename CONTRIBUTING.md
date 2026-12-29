@@ -7,33 +7,24 @@ Thanks for helping! Bug reports, ideas and pull requests are all welcome.
 
 ## Set up
 
-You need Node 22.18 or later and [pnpm](https://pnpm.io) 12.
+You need Node and [pnpm](https://pnpm.io).
 
 ```sh
 pnpm install
 pnpm check       # types
-pnpm test        # unit tests, about a second
-pnpm test:sites  # builds real Astro and Starlight sites, a few minutes
+pnpm test        # unit tests
+pnpm test:sites  # builds real sites with the package, takes longer
 ```
 
+Start reading in `src/integration.ts`, it connects everything to Astro. Unit tests stand next to the code.
+
 To try a change in your own site, run `pnpm pack` here and install the `.tgz` file there.
-
-## Find your way
-
-| Where | What |
-|---|---|
-| `src/integration.ts` | Connects everything to Astro, a good place to start reading |
-| `src/markdown.ts`, `src/registry.ts` | Read the Markdown and check the rules |
-| `src/marks.ts`, `src/html.ts` | Mark needs in one file, then turn the marks into links |
-| `test/sites/` | The two sites that `pnpm test:sites` builds |
-
-Unit tests stand next to the code: `src/html.ts` has `src/html.test.ts`.
 
 ## Send a pull request
 
 1. Keep it to one topic.
 2. Add a test that fails without your change.
 3. Update the README if users notice the change.
-4. Start the title with `feat:`, `fix:`, `docs:`, `test:`, `ci:` or `chore:`, for example `fix: keep brackets in row titles`. Titles with `feat:` and `fix:` appear in the changelog, so write them for users.
+4. Start the title with `fix:` or `feat:` if users notice the change, for example `fix: keep brackets in row titles`. It becomes a line in the changelog. Otherwise use `docs:`, `test:` or `chore:`.
 
-CI runs the same checks on Linux and Windows. If something fails and you are stuck, just ask in the pull request.
+If a check fails and you are stuck, just ask in the pull request.

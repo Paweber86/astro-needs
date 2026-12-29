@@ -20,6 +20,6 @@ body:
     id: versions
     attributes:
       label: Versions
-      description: Output of `npx astro info`, plus the version of astro-needs
+      description: astro-needs, Astro and Node
     validations:
       required: true
