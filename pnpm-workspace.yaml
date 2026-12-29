@@ -1,0 +1,2 @@
+# Only this package. Without it pnpm and Dependabot also look into test/sites.
+packages: ["."]
