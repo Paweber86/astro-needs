@@ -276,6 +276,10 @@ The defaults follow the `color-scheme` of the page.
 - Translated documentation is not supported yet: the same ID in two languages is a duplicate.
 - Not tried with adapters that run outside Node, such as Cloudflare.
 
+## Contributing
+
+Bug reports, ideas and pull requests are welcome, see [CONTRIBUTING.md](CONTRIBUTING.md).
+
 ## Licence
 
 MIT
