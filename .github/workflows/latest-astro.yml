@@ -1,8 +1,11 @@
-# Shows once a week whether a new version of Astro or Starlight breaks the package, before users find out.
+# Shows once a week, and for every update of our own packages, whether the newest Astro or Starlight breaks astro-needs.
+# In a public repository GitHub stops the schedule after 60 days without activity; merging Dependabot's updates prevents that.
 name: Latest Astro
 on:
   schedule:
     - cron: "23 5 * * 1"
+  pull_request:
+    paths: [pnpm-lock.yaml]
   workflow_dispatch:
 permissions:
   contents: read

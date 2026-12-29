@@ -7,9 +7,13 @@ The titles of merged pull requests decide the next version, so they start with a
 | `fix: …` | 0.1.0 → 0.1.1 | Fixed |
 | `feat: …` | 0.1.0 → 0.2.0 | Added |
 | `feat!: …` or a line `BREAKING CHANGE: …` in the message | 0.1.0 → 0.2.0 | Breaking |
-| `docs: …`, `ci: …`, `test: …`, `chore: …`, … | none | not listed |
+| `docs: …`, `ci: …`, `test: …`, `chore: …` | none | not listed |
 
 Write the title for users of the package and merge with "Squash and merge". Never edit the version by hand.
+
+A check allows only these types. It relies on two settings of the repository: only squash merging is allowed, and the pull request title is the default title of the commit.
+
+If a pull request from Dependabot changes a range in `dependencies`, change its title to `fix: …`: users get the new range only with a release.
 
 ## Make a release
 

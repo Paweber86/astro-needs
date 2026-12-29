@@ -6,9 +6,20 @@ updates:
       interval: monthly
     commit-message:
       prefix: chore
+    versioning-strategy: increase-if-necessary
+    ignore:
+      # Dependabot would change peerDependencies too, and with it the versions we support.
+      - dependency-name: astro
+        update-types: ["version-update:semver-major"]
+      # Stays on the oldest supported Node.
+      - dependency-name: "@types/node"
+        update-types: ["version-update:semver-major"]
     groups:
-      npm:
-        patterns: ["*"]
+      # Users install these: see RELEASING.md for the title.
+      production:
+        dependency-type: production
+      development:
+        dependency-type: development
   - package-ecosystem: github-actions
     directory: /
     schedule:
