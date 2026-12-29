@@ -99,6 +99,7 @@ async function serve({ dir }: Site, args: (port: number) => string[], extra: (po
 before(async () => {
   await run(`pnpm pack --out ${JSON.stringify(path.join(tmp, "astro-needs.tgz"))}`, repo);
   for (const file of ["package.json", "pnpm-workspace.yaml"]) fs.copyFileSync(path.join(sites, file), path.join(tmp, file));
+  if (process.env.ASTRO) await run(`npm pkg set dependencies.astro=${process.env.ASTRO}`, tmp); // CI also tests the oldest supported version
   await run("pnpm install --no-lockfile --prefer-offline", tmp);
 });
 after(() => {
