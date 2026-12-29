@@ -98,7 +98,7 @@ test("pages of other integrations get the styles, only on the server side", () =
   });
   const css = s.plugins().find((p) => p.name === "astro-needs:css")!;
   const code = (file: string, consumer = "server") => css.transform.call({ environment: { config: { consumer } } }, "page", fileURLToPath(new URL(`../${file}`, import.meta.url)))?.code;
-  assert.match(code("node_modules/other/page.astro") ?? "", /^import "[^"\\]*\/needs\.css";\npage$/);
+  assert.match(code("node_modules/other/page.astro") ?? "", /^import "[^"\\]*\/needs\.css";page$/);
   for (const other of ["src/pages/index.astro", "node_modules/other/data.js", "node_modules/other/part.astro"]) assert.equal(code(other), undefined, other);
   assert.equal(code("node_modules/other/page.astro", "client"), undefined);
 });

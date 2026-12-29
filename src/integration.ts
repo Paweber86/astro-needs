@@ -71,7 +71,7 @@ export default function needs(options: NeedsOptions = {}): AstroIntegration {
                 enforce: "post",
                 transform(code: string, id: string) {
                   if (this.environment.config.consumer !== "server" || !injected.has(id.split("?")[0].replaceAll("\\", "/"))) return undefined;
-                  return { code: `import ${JSON.stringify(CSS)};\n${code}`, map: null };
+                  return { code: `import ${JSON.stringify(CSS)};${code}`, map: null }; // same line, so the source map keeps its line numbers
                 },
               },
             ],
