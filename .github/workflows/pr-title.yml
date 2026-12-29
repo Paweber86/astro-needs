@@ -1,0 +1,18 @@
+# The title becomes the commit on `main`, and that decides the next version. See RELEASING.md.
+name: Pull request title
+on:
+  pull_request:
+    types: [opened, edited, reopened, synchronize]
+permissions: {}
+jobs:
+  title:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - env:
+          TITLE: ${{ github.event.pull_request.title }}
+        run: |
+          if [[ ! "$TITLE" =~ ^(feat|fix|docs|test|ci|chore)(\([^\)]+\))?!?:\ .+ ]]; then
+            echo "::error::Start the title with feat:, fix:, docs:, test:, ci: or chore:, for example \"fix: keep brackets in row titles\"."
+            exit 1
+          fi

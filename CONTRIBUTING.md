@@ -25,6 +25,6 @@ To try a change in your own site, run `pnpm pack` here and install the `.tgz` fi
 1. Keep it to one topic.
 2. Add a test that fails without your change.
 3. Update the README if users notice the change.
-4. Start the title with `fix:` or `feat:` if users notice the change, for example `fix: keep brackets in row titles`. It becomes a line in the changelog. Otherwise use `docs:`, `test:` or `chore:`.
+4. Start the title with `fix:` or `feat:` if users notice the change, for example `fix: keep brackets in row titles`. It becomes a line in the changelog. Otherwise use `docs:`, `test:`, `ci:` or `chore:`. A check makes sure of it.
 
 If a check fails and you are stuck, just ask in the pull request.
