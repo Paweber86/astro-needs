@@ -14,7 +14,7 @@ pnpm install
 pnpm check       # types
 pnpm test        # unit tests
 pnpm test:sites  # builds real sites with the package, takes longer
-pnpm example     # starts the example site with your change
+pnpm example     # starts the example site with your change; run it again after the next one
 ```
 
 Start reading in `src/integration.ts`, it connects everything to Astro. Unit tests stand next to the code.

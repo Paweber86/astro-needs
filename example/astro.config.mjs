@@ -6,7 +6,7 @@ const repo = "https://github.com/Paweber86/astro-needs";
 
 export default defineConfig({
   site: "https://paweber86.github.io",
-  base: "/astro-needs",
+  base: "/astro-needs/",
   integrations: [
     starlight({
       title: "astro-needs example",
