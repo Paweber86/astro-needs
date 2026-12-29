@@ -24,7 +24,7 @@ If a pull request from Dependabot changes a range in `dependencies`, change its 
 
 If only the last step fails, use "Re-run failed jobs": it publishes the same version again.
 
-Preview: `pnpm exec git-cliff --unreleased --bump`.
+Trial: tick "Trial" when you start the workflow, or `gh workflow run release.yml -f trial=true`. It does everything, but writes and publishes nothing.
 
 ## The first release, once, by hand
 
