@@ -15,8 +15,9 @@ export default defineConfig({
       editLink: { baseUrl: `${repo}/blob/main/example/` },
       sidebar: [
         { label: "Start", link: "/" },
+        { label: "Overview", link: "/overview/" },
         { label: "The tool library", items: ["lending", "requirements", "decisions", "risks", "tests", "glossary"] },
-        { label: "Behind it", items: [{ label: "Overview", link: "/overview/" }, "mistakes"] },
+        "mistakes",
       ],
     }),
     needs({

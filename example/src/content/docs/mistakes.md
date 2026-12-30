@@ -83,3 +83,5 @@ src/content/docs/decisions.md: decision "Open on Sundays too" has no ID, add {#A
 ## What it does not report
 
 A requirement that no decision serves and no test checks is no mistake for the build: maybe somebody just wrote it down. The [overview](../overview/) shows these gaps.
+
+A mistyped prefix, such as `{#RQE-export}`, is an ordinary anchor for the build. You notice it only when something links to the right ID, or in a section where every heading must have one, like the decisions here.
