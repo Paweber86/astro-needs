@@ -1,11 +1,25 @@
 ---
-title: Items with an ID, links that are checked
+title: Which requirement has no test yet?
 description: The documentation of an invented tool library, made with astro-needs.
 ---
 
-This is the documentation of an invented project: a tool library, where neighbours lend each other drills and ladders. It is small, but built like a real one. It shows what [astro-needs](https://github.com/Paweber86/astro-needs) adds to a site.
+import Coverage from "../../components/Coverage.astro";
 
-## Write an ID, get a link
+Usually somebody has to read everything to find out. On this site a table knows it, because requirements, decisions and tests have an ID and link to each other:
+
+<Coverage only={["REQ-remind", "REQ-handover", "REQ-damage"]} />
+
+These are three rows of the [overview](overview/). The project is invented: a tool library, where neighbours lend each other drills and ladders. The links are made and checked by [astro-needs](https://github.com/Paweber86/astro-needs).
+
+## How it works
+
+Give a heading an ID, once:
+
+```md
+### Reserve a tool {#REQ-reserve}
+```
+
+Then link to it from anywhere:
 
 <div class="compare">
 <div>
@@ -28,9 +42,11 @@ It was decided in [[ADR-002]].
 </div>
 </div>
 
-Follow one of the links. Below its text, "Referenced in" lists every place that refers to it, this page too. Nobody keeps that list by hand.
+Follow the first link and open "Referenced in" below the requirement: it lists every place that links there, this page too. Nobody keeps that list by hand.
 
-## Make a mistake, get a message
+## What a link checker does not find
+
+This test has no broken link. But it does not say which requirement it checks, and on this site every test must:
 
 <div class="compare">
 <div>
@@ -38,8 +54,9 @@ Follow one of the links. Below its text, "Referenced in" lists every place that 
 **You write**
 
 ```md
-We need this for [[REQ-resrve]].
-It was decided in [[ADR-002]].
+### Pay by card {#TC-card}
+
+1. Anna pays the yearly fee by card.
 ```
 
 </div>
@@ -48,24 +65,32 @@ It was decided in [[ADR-002]].
 **The build stops and says**
 
 ```text wrap frame="none"
-src/content/docs/lending.md: unknown need "REQ-resrve"
+src/content/docs/tests.md: TC-card has no Verifies, add "- Verifies: …" to the first list below its heading
 ```
 
 </div>
 </div>
 
-More of them: [What the build reports](mistakes/).
+You decide on such rules yourself. More messages, also for typos: [What the build reports](mistakes/).
 
-## Look around
+## Add it to your site
 
-| Page | What it shows |
-|---|---|
-| [How lending works](lending/) | An ordinary text with links to all the others |
-| [Requirements](requirements/) | Headings with an ID, and where each is used |
-| [Decisions](decisions/) | A status that is checked, and decisions that were replaced or withdrawn |
-| [Risks](risks/) | One table row each |
-| [Tests](tests/) | Every test must name the requirement it checks |
-| [Glossary](glossary/) | Links that show a name instead of an ID |
-| [Overview](overview/) | From the requirement to the test, with the gaps |
+```sh
+npx astro add astro-needs
+```
 
-"See the source of this page" at the end of each page shows how it is written. The types and their rules are in [`astro.config.mjs`](https://github.com/Paweber86/astro-needs/blob/main/example/astro.config.mjs). Other tools can read the same data from [needs.json](needs.json).
+```js
+// astro.config.mjs
+needs({
+  types: {
+    REQ: { name: "requirement" },
+    ADR: { name: "decision" },
+  },
+}),
+```
+
+That is enough for IDs, checked links and "Referenced in". A table like the one above is a [small component](https://github.com/Paweber86/astro-needs/blob/main/example/src/components/Coverage.astro) that you write yourself or copy from here. The rest of the work is in your pages: give the headings an ID and write `[[REQ-reserve]]` where you mention one. You can do that page by page. [Setup](https://github.com/Paweber86/astro-needs#setup) names the versions of Astro and Node you need.
+
+It is worth it if your pages depend on each other, as requirements, decisions and tests do. For a blog or a few guides, ordinary links are enough.
+
+"See the source of this page" at the end of each page shows how it is written.

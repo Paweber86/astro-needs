@@ -3,7 +3,7 @@ title: What the build reports
 description: Typical mistakes and the messages they cause.
 ---
 
-These are real messages, each caused by one wrong change to this site. The build stops at the first mistake, so none of them gets online.
+These are real messages, each caused by one wrong change to this site. The build stops at the first mistake, so it never reaches the readers. A "need" in these messages is anything with an ID.
 
 ## A typo in a link
 

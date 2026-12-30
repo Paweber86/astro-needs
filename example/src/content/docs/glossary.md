@@ -19,7 +19,7 @@ A tool that is not back on the last day of its [[TERM-loan]].
 
 ### Loan {#TERM-loan}
 
-The time from handing out a tool to its return. It starts with a [[TERM-reservation]].
+The time from handing out a tool to its return. A [[TERM-reservation]] comes before it.
 
 ### Reservation {#TERM-reservation}
 

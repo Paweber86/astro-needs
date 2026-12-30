@@ -3,7 +3,7 @@ title: How lending works
 description: From the first look at the catalogue to the return of a tool.
 ---
 
-Most drills lie in a cupboard most of the time. So the neighbours of one street share theirs. This page tells how, and links to the details.
+Most drills lie in a cupboard most of the time. So the neighbours of one street share theirs. This page explains how, with links to the details.
 
 ## Find a tool
 

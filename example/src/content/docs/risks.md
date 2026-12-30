@@ -3,9 +3,9 @@ title: Risks
 description: What could go wrong with the tool library.
 ---
 
-Each risk is a table row. The ID in the first column defines it, and other pages link to it like to everything else.
+Each risk is a table row. The ID in the first column defines it, and other pages link to it, for example [[R-001]]. Only the list "Referenced in" is missing: there is no room for it in a row.
 
-## Risks
+## Risk list
 
 | ID | Risk | Concerns | What we do |
 |---|---|---|---|

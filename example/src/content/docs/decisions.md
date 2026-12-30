@@ -3,7 +3,7 @@ title: Decisions
 description: What was decided for the tool library, and why.
 ---
 
-Decisions stay here even when they no longer apply. So everybody can see what was tried before, and why it was given up.
+ADR is short for "architecture decision record", a common name for such a list. Decisions stay here even when they no longer apply. That way everybody can see what was tried before and why it was given up.
 
 ## Decision log
 

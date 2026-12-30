@@ -33,7 +33,7 @@ export default defineConfig({
             serves: { link: "REQ", required: true },
           },
         },
-        R: { name: "risk", idStyle: "number", definedIn: { file: "risks.md", section: "Risks" }, rowTitle: "Risk" },
+        R: { name: "risk", idStyle: "number", definedIn: { file: "risks.md", section: "Risk list" }, rowTitle: "Risk" },
         TC: { name: "test", fields: { verifies: { link: "REQ", required: true } } },
         TERM: { name: "term", refStyle: "name" },
       },
