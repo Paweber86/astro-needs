@@ -2,7 +2,7 @@
   "name": "astro-needs",
   "version": "0.1.0",
   "type": "module",
-  "description": "Requirements, decisions and other items with IDs in Markdown: checked links and backlinks for Astro and Starlight",
+  "description": "Give requirements, decisions, risks or anything else an ID in Markdown. Checked links and backlinks for Astro sites.",
   "keywords": [
     "astro-integration",
     "withastro",

@@ -1,6 +1,6 @@
 # astro-needs
 
-Requirements, decisions, risks and other items with IDs in the Markdown of an [Astro](https://astro.build) or [Starlight](https://starlight.astro.build) site. Define an item once, link to it from anywhere. The build checks every ID, and the pages show where an item is referenced.
+Give requirements, decisions, risks or anything else an ID in the Markdown of an [Astro](https://astro.build) site. Define an item once, link to it from anywhere. The build checks every ID, and the pages show where an item is referenced.
 
 A *need* is anything with an ID that you want to refer to: a requirement, a decision, a risk.
 
@@ -21,9 +21,24 @@ Serves [[REQ-export]].
 - A linked need with its own heading shows "Referenced in 1 place" or more below its text.
 - An unknown, duplicate or misplaced ID fails the build and names the file and what is wrong.
 
+> [!TIP]
+> Others may refer to an ID from outside the site, for example in a ticket. So keep it when the title changes, and do not use the ID of a deleted item again. When a decision no longer applies, mark it as replaced or withdrawn instead of deleting it.
+
 The site gets plain HTML and CSS, no JavaScript.
 
 **[See it live](https://paweber86.github.io/astro-needs/)** in a small example site, made from the folder [`example`](https://github.com/Paweber86/astro-needs/tree/main/example).
+
+## When to use it
+
+Use it when the pages of your site depend on each other and nobody should have to check that by hand:
+
+- **Architecture docs:** which decision serves which requirement, and what replaced it
+- **Specifications:** from the requirement to the test case, if both are Markdown files in the same [`docs` folder](#options)
+- **Docs written with coding agents:** a link to an unknown ID fails the build, and the message says what is wrong
+
+The types are yours: nothing about requirements or decisions is built in, so glossary terms or rules work just as well.
+
+It is not a tool for managing requirements: no workflow and no import. It does not report a requirement that no decision links to, but you can list those yourself with [`getNeeds()`](#use-the-data). The other direction can be checked: a [field](#fields) can require that every decision names a requirement.
 
 ## Setup
 
@@ -49,9 +64,9 @@ export default defineConfig({
 });
 ```
 
-Needs Astro 7 (7.5.2 or later) with its default Markdown processor, and Node 22.18 or later.
+Needs Astro 7 (7.5.2 or later) and Node 22.18 or later. Works with plain Astro, [Starlight](https://starlight.astro.build) and other themes that use Astro's default Markdown processor, Sätteri. A theme with another one, such as `unified()`, stops the build with a message.
 
-List `needs()` after integrations that replace the Markdown processor. Before or after `starlight()` both work.
+List `needs()` after integrations that set their own `satteri()` options. Before or after `starlight()` both work.
 
 ## First need
 
@@ -133,7 +148,7 @@ A type has these fields:
 |---|---|
 | `name` | Required. Used in messages ("decision") and, with an "s" added, above the links back. |
 | `label` | Explains the prefix, for example "Architecture decision". Default: the name with a capital letter. Not shown on the page: links carry it as `data-kind`, for your own CSS or scripts. |
-| `idStyle` | The ID the build suggests where one is missing: `"slug"` (default) from the title, `"number"` the next number. Matters only with `definedIn`, because elsewhere no ID is missing. |
+| `idStyle` | The ID the build suggests where one is missing: `"slug"` (default) from the title, `"number"` the highest number plus one, even if a deleted item had it. Matters only with `definedIn`, because elsewhere no ID is missing. |
 | `refStyle` | How `[[ID]]` reads: `"id"` (default) as a badge with the ID, `"name"` as the title with an icon. |
 | `definedIn` | `{ file, section }`: the only place that may define needs of this type. `file` is relative to `dir`, `section` is the title of a `##` heading. The build fails if none of the `docs` has this place. |
 | `rowTitle` | Needs are table rows instead of headings, see below. Requires `definedIn`. |
@@ -191,7 +206,7 @@ Fields are the items of the first list below a need's heading.
 ADR: {
   name: "decision",
   fields: {
-    status: { values: ["proposed", "accepted", "superseded"], required: true },
+    status: { values: ["proposed", "accepted", "superseded", "withdrawn"], required: true },
     superseded_by: { link: "ADR", when: { field: "status", value: "superseded" } },
   },
 },
@@ -266,6 +281,7 @@ The defaults follow the `color-scheme` of the page.
 - With `build.format: "preserve"` the links have no `.html`; your host must serve such addresses.
 - Only `.md` and `.mdx` files are read, and none that starts with `_` or `.` or stands in such a folder. Leave these out of the site too, as in the `pattern` above: links to needs on such a page lead nowhere. Starlight publishes files in folders that start with `_`.
 - In the `docs` folders, `[[…]]` is only for needs: any other one fails the build.
+- A mistyped prefix, `{#RQE-export}` or `{#req-export}`, defines no need. The build reports it only if something links to the right ID, or in a `definedIn` section.
 - An ordinary Markdown link with an ID as its address, `[why](ADR-001)`, is no link to a need: it is not checked and leads nowhere. Write `[[ADR-001|why]]`.
 - A word in braces at the end of a heading, `## GET /users/{id}`, is read as an attribute and is missing on the page, in all `.md` files of the site. In the `docs` folders this fails the build. Write `\{id\}` or put it in backticks.
 - `[[…]]` and `{#…}` are switched on for all Markdown files of the site. Outside `docs` they are not checked, and `[[ID]]` leads nowhere.
