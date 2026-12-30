@@ -1,0 +1,44 @@
+---
+// Requirement, decision, test: one row per requirement. `only` picks some of them.
+import { getNeeds } from "astro-needs/data";
+
+interface Props {
+  only?: string[];
+}
+const { only } = Astro.props;
+const { needs, links } = getNeeds();
+const unknown = only?.find((id) => !needs.has(id));
+if (unknown) throw new Error(`Coverage: unknown need "${unknown}"`);
+
+// The needs whose field, for example "- Serves: [[REQ-reserve]]", names this requirement.
+const naming = (id: string, field: string) =>
+  links.filter((link) => link.target === id && link.field === field && link.from).map((link) => needs.get(link.from!)!);
+
+const rows = [...needs.values()]
+  .filter((need) => need.prefix === "REQ")
+  .map((requirement) => ({
+    requirement,
+    decisions: naming(requirement.id, "serves").filter(({ fields }) => fields?.status === "accepted" || fields?.status === "proposed"),
+    tests: naming(requirement.id, "verifies"),
+  }));
+const complete = rows.filter(({ decisions, tests }) => decisions.length && tests.length).length;
+---
+{!only && <p>{complete} of {rows.length} requirements have a decision and a test.</p>}
+<table>
+  <thead><tr><th>Requirement</th><th>Decision</th><th>Test</th></tr></thead>
+  <tbody>
+    {rows.filter(({ requirement }) => !only || only.includes(requirement.id)).map(({ requirement, decisions, tests }) => (
+      <tr>
+        <td><a href={requirement.url}>{requirement.title}</a></td>
+        {[decisions, tests].map((found) => (
+          <td>
+            {found.map((need) => (
+              <div><a href={need.url}>{need.title}</a>{need.fields?.status === "proposed" && " (proposed)"}</div>
+            ))}
+            {found.length === 0 && <strong class="gap">missing</strong>}
+          </td>
+        ))}
+      </tr>
+    ))}
+  </tbody>
+</table>

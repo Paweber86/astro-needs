@@ -1,2 +1,2 @@
-# Only this package. Without it pnpm and Dependabot also look into test/sites.
-packages: ["."]
+# The package and its example site. Without this list pnpm and Dependabot also look into test/sites.
+packages: [".", "example"]

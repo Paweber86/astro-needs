@@ -1,0 +1,20 @@
+---
+import StarlightPage from "@astrojs/starlight/components/StarlightPage.astro";
+import Coverage from "../components/Coverage.astro";
+
+const source = "https://github.com/Paweber86/astro-needs/blob/main/example/src";
+---
+<StarlightPage
+  frontmatter={{
+    title: "Overview",
+    description: "From each requirement to its decisions and tests, with the gaps.",
+    editUrl: `${source}/pages/overview.astro`,
+  }}
+>
+  <Coverage />
+  <p>
+    Nobody writes this table by hand. It is made by <a href={`${source}/components/Coverage.astro`}>a small component of this site</a>, not
+    by the package: astro-needs gives it the data with <code>getNeeds()</code>, and the component decides what counts. Here, decisions that
+    were replaced or withdrawn do not.
+  </p>
+</StarlightPage>

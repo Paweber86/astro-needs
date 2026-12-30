@@ -1,0 +1,38 @@
+/* Always shows the scrollbar, so short pages do not shift sideways. In a layer below Starlight's own rule that stops
+   the page from scrolling behind the search and the menu. */
+@layer starlight.base {
+  body {
+    overflow-y: scroll;
+  }
+}
+
+/* "You write" and the result with a line between them: side by side, on small screens one below the other. */
+.compare > div {
+  min-width: 0;
+}
+.compare > div + div {
+  margin-top: 1.5rem;
+  border-top: 1px solid var(--sl-color-gray-5);
+  padding-top: 1.5rem;
+}
+@media (min-width: 50rem) {
+  .compare {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+  }
+  .compare > div:first-child {
+    padding-inline-end: 1.5rem;
+  }
+  .compare > div + div {
+    margin-top: 0;
+    border-top: 0;
+    border-inline-start: 1px solid var(--sl-color-gray-5);
+    padding-top: 0;
+    padding-inline-start: 1.5rem;
+  }
+}
+
+/* Overview: a requirement without a decision or test. */
+.gap {
+  color: var(--sl-color-orange-high);
+}

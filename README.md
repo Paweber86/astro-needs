@@ -26,6 +26,8 @@ Serves [[REQ-export]].
 
 The site gets plain HTML and CSS, no JavaScript.
 
+**[See it live](https://paweber86.github.io/astro-needs/)** in a small example site, made from the folder [`example`](https://github.com/Paweber86/astro-needs/tree/main/example).
+
 ## When to use it
 
 Use it when the pages of your site depend on each other and nobody should have to check that by hand:

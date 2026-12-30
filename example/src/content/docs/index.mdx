@@ -1,0 +1,104 @@
+---
+title: Which requirement has no test yet?
+description: The documentation of an invented tool library, made with astro-needs.
+---
+
+import Coverage from "../../components/Coverage.astro";
+
+[astro-needs](https://github.com/Paweber86/astro-needs) is an integration for Astro. It gives requirements, decisions and anything else in your Markdown an ID, and checks the links between them. So a table can answer the question above, and nobody has to read everything:
+
+<Coverage only={["REQ-remind", "REQ-handover", "REQ-damage"]} />
+
+These are three rows of the [overview](overview/). The project is invented: a tool library, where neighbours lend each other drills and ladders. Its tests are descriptions in Markdown, not test code.
+
+## How it works
+
+Give a heading an ID, once:
+
+```md
+### Reserve a tool {#REQ-reserve}
+```
+
+Then link to it from anywhere:
+
+<div class="compare">
+<div>
+
+**You write**
+
+```md
+We need this for [[REQ-reserve]].
+It was decided in [[ADR-002]].
+```
+
+</div>
+<div>
+
+**The page shows**
+
+We need this for [[REQ-reserve]].<br />
+It was decided in [[ADR-002]].
+
+</div>
+</div>
+
+Follow the first link and open "Referenced in" below the requirement: it lists every place that links there, this page too. Nobody keeps that list by hand.
+
+## What a link checker does not find
+
+This test has no broken link. But it does not say which requirement it checks, and on this site every test must:
+
+<div class="compare">
+<div>
+
+**You write**
+
+```md
+### Pay by card {#TC-card}
+
+1. Anna pays the yearly fee by card.
+```
+
+</div>
+<div>
+
+**The build stops and says**
+
+```text wrap frame="none"
+src/content/docs/tests.md: TC-card has no Verifies, add "- Verifies: …" to the first list below its heading
+```
+
+</div>
+</div>
+
+You decide on such rules yourself. This one is a single type in the configuration:
+
+```js
+TC: { name: "test", fields: { verifies: { link: "REQ", required: true } } },
+```
+
+More messages, also for typos: [What the build reports](mistakes/).
+
+## Add it to your site
+
+You need Astro 7 with its default Markdown processor, and Node 22 or later. A theme that uses another processor, such as `unified()`, does not work. The exact versions are in the [README](https://github.com/Paweber86/astro-needs#setup).
+
+```sh
+npx astro add astro-needs
+```
+
+```js
+// astro.config.mjs
+needs({
+  types: {
+    REQ: { name: "requirement" },
+    ADR: { name: "decision" },
+  },
+}),
+```
+
+That is enough for IDs, checked links and "Referenced in". A table like the one above is a [small component](https://github.com/Paweber86/astro-needs/blob/main/example/src/components/Coverage.astro) that you write yourself or copy from here. The rest of the work is in your pages: give the headings an ID and write `[[REQ-reserve]]` where you mention one. You can do that page by page.
+
+It is worth it if your pages depend on each other, as requirements, decisions and tests do. For a blog or a few guides, ordinary links are enough.
+
+"See the source of this page" at the end of each page shows how it is written.
