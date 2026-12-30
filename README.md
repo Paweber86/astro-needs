@@ -1,6 +1,6 @@
 # astro-needs
 
-Give requirements, decisions, risks or anything else an ID in the Markdown of an [Astro](https://astro.build) site, with or without [Starlight](https://starlight.astro.build). Define an item once, link to it from anywhere. The build checks every ID, and the pages show where an item is referenced.
+Give requirements, decisions, risks or anything else an ID in the Markdown of an [Astro](https://astro.build) site. Define an item once, link to it from anywhere. The build checks every ID, and the pages show where an item is referenced.
 
 A *need* is anything with an ID that you want to refer to: a requirement, a decision, a risk.
 
@@ -61,7 +61,7 @@ export default defineConfig({
 });
 ```
 
-Needs Astro 7 (7.5.2 or later) with its default Markdown processor, and Node 22.18 or later.
+Needs Astro 7 (7.5.2 or later) and Node 22.18 or later. Works with plain Astro, [Starlight](https://starlight.astro.build) and other themes that keep Astro's default Markdown processor. A theme that replaces it, for example with `unified()`, stops the build with a message.
 
 List `needs()` after integrations that replace the Markdown processor. Before or after `starlight()` both work.
 
