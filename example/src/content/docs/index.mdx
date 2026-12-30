@@ -10,18 +10,20 @@ This is the documentation of an invented project: a tool library, where neighbou
 <div class="compare">
 <div>
 
-You write:
+**You write**
 
-```md wrap
-Two people must never get the same drill, see [[REQ-reserve]]. That is why there is a database: [[ADR-002]].
+```md
+We need this for [[REQ-reserve]].
+It was decided in [[ADR-002]].
 ```
 
 </div>
 <div>
 
-The page shows:
+**The page shows**
 
-Two people must never get the same drill, see [[REQ-reserve]]. That is why there is a database: [[ADR-002]].
+We need this for [[REQ-reserve]].<br />
+It was decided in [[ADR-002]].
 
 </div>
 </div>
@@ -33,16 +35,17 @@ Follow one of the links. Below its text, "Referenced in" lists every place that 
 <div class="compare">
 <div>
 
-You write:
+**You write**
 
-```md wrap
-Two people must never get the same drill, see [[REQ-resrve]].
+```md
+We need this for [[REQ-resrve]].
+It was decided in [[ADR-002]].
 ```
 
 </div>
 <div>
 
-The build stops:
+**The build stops and says**
 
 ```text wrap frame="none"
 src/content/docs/lending.md: unknown need "REQ-resrve"
