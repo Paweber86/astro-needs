@@ -1,0 +1,68 @@
+---
+title: Items with an ID, links that are checked
+description: The documentation of an invented tool library, made with astro-needs.
+---
+
+This is the documentation of an invented project: a tool library, where neighbours lend each other drills and ladders. It is small, but built like a real one. It shows what [astro-needs](https://github.com/Paweber86/astro-needs) adds to a site.
+
+## Write an ID, get a link
+
+<div class="compare">
+<div>
+
+You write:
+
+```md wrap
+Two people must never get the same drill, see [[REQ-reserve]]. That is why there is a database: [[ADR-002]].
+```
+
+</div>
+<div>
+
+The page shows:
+
+Two people must never get the same drill, see [[REQ-reserve]]. That is why there is a database: [[ADR-002]].
+
+</div>
+</div>
+
+Follow one of the links. Below its text, "Referenced in" lists every place that refers to it, this page too. Nobody keeps that list by hand.
+
+## Make a mistake, get a message
+
+<div class="compare">
+<div>
+
+You write:
+
+```md wrap
+Two people must never get the same drill, see [[REQ-resrve]].
+```
+
+</div>
+<div>
+
+The build stops:
+
+```text wrap frame="none"
+src/content/docs/lending.md: unknown need "REQ-resrve"
+```
+
+</div>
+</div>
+
+More of them: [What the build reports](mistakes/).
+
+## Look around
+
+| Page | What it shows |
+|---|---|
+| [How lending works](lending/) | An ordinary text with links to all the others |
+| [Requirements](requirements/) | Headings with an ID, and where each is used |
+| [Decisions](decisions/) | A status that is checked, and decisions that were replaced or withdrawn |
+| [Risks](risks/) | One table row each |
+| [Tests](tests/) | Every test must name the requirement it checks |
+| [Glossary](glossary/) | Links that show a name instead of an ID |
+| [Overview](overview/) | From the requirement to the test, with the gaps |
+
+"See the source of this page" at the end of each page shows how it is written. The types and their rules are in [`astro.config.mjs`](https://github.com/Paweber86/astro-needs/blob/main/example/astro.config.mjs). Other tools can read the same data from [needs.json](needs.json).

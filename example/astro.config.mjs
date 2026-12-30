@@ -15,7 +15,8 @@ export default defineConfig({
       editLink: { baseUrl: `${repo}/blob/main/example/` },
       sidebar: [
         { label: "Start", link: "/" },
-        { label: "The tool library", items: ["requirements", "decisions", "risks", { label: "Overview", link: "/overview/" }] },
+        { label: "The tool library", items: ["lending", "requirements", "decisions", "risks", "tests", "glossary"] },
+        { label: "Behind it", items: [{ label: "Overview", link: "/overview/" }, "mistakes"] },
       ],
     }),
     needs({
@@ -27,11 +28,14 @@ export default defineConfig({
           idStyle: "number",
           definedIn: { file: "decisions.md", section: "Decision log" },
           fields: {
-            status: { values: ["proposed", "accepted", "superseded"], required: true },
+            status: { values: ["proposed", "accepted", "superseded", "withdrawn"], required: true },
             superseded_by: { link: "ADR", when: { field: "status", value: "superseded" } },
+            serves: { link: "REQ", required: true },
           },
         },
         R: { name: "risk", idStyle: "number", definedIn: { file: "risks.md", section: "Risks" }, rowTitle: "Risk" },
+        TC: { name: "test", fields: { verifies: { link: "REQ", required: true } } },
+        TERM: { name: "term", refStyle: "name" },
       },
     }),
   ],

@@ -2,3 +2,19 @@
 html {
   overflow-y: scroll;
 }
+
+/* "You write" next to "The page shows", one below the other on small screens. */
+.compare {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(18rem, 100%), 1fr));
+  gap: 1.5rem;
+}
+.compare > div {
+  margin: 0;
+  min-width: 0;
+}
+
+/* Overview: a requirement without a decision or test. */
+.gap {
+  color: var(--sl-color-orange-high);
+}
