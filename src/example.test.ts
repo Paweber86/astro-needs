@@ -4,8 +4,8 @@ import fs from "node:fs";
 import os from "node:os";
 import path from "node:path";
 import { after, test } from "node:test";
-import { loadAll } from "../src/load.ts";
-import { resolveOptions } from "../src/options.ts";
+import { loadAll } from "./load.ts";
+import { resolveOptions } from "./options.ts";
 
 const example = path.join(import.meta.dirname, "../example");
 const root = fs.mkdtempSync(path.join(os.tmpdir(), "astro-needs-"));

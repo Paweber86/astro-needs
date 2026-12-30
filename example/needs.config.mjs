@@ -1,7 +1,7 @@
-import { defineNeeds } from "astro-needs";
-
-// What has an ID on this site, and the rules for it.
-export default defineNeeds({
+// What has an ID on this site, and the rules for it. Imports nothing, because src/example.test.ts reads it without a build.
+// In your own site use defineNeeds() instead, see the README.
+/** @type {Record<string, import("astro-needs").NeedType>} */
+export default {
   REQ: { name: "requirement" },
   ADR: {
     name: "decision",
@@ -16,4 +16,4 @@ export default defineNeeds({
   R: { name: "risk", idStyle: "number", definedIn: { file: "risks.md", section: "Risk list" }, rowTitle: "Risk" },
   TC: { name: "test", fields: { verifies: { link: "REQ", required: true } } },
   TERM: { name: "term", refStyle: "name" },
-});
+};
