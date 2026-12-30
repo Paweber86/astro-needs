@@ -1,4 +1,6 @@
 // What has an ID on this site, and the rules for it. Imports nothing, because src/example.test.ts reads it without a build.
+// In your own site use defineNeeds() instead, see the README.
+/** @type {Record<string, import("astro-needs").NeedType>} */
 export default {
   REQ: { name: "requirement" },
   ADR: {
