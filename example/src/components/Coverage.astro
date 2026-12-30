@@ -7,6 +7,9 @@ interface Props {
 }
 const { only } = Astro.props;
 const { needs, links } = getNeeds();
+const unknown = only?.find((id) => !needs.has(id));
+if (unknown) throw new Error(`Coverage: unknown need "${unknown}"`);
+
 // The needs whose field, for example "- Serves: [[REQ-reserve]]", names this requirement.
 const naming = (id: string, field: string) =>
   links.filter((link) => link.target === id && link.field === field && link.from).map((link) => needs.get(link.from!)!);

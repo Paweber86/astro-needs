@@ -18,13 +18,15 @@ jobs:
     timeout-minutes: 10
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: ${{ github.ref }} # not the commit of the run: "Re-run" on an old one builds the current main
       - uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1
         with:
           version: 12
       - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
           node-version: 24
-          cache: pnpm
+          package-manager-cache: false
       - run: pnpm install --frozen-lockfile
       - run: pnpm build
       - run: pnpm --dir example build
@@ -32,7 +34,7 @@ jobs:
         with:
           path: example/dist
   publish:
-    if: github.ref == 'refs/heads/main'
+    if: github.repository == 'Paweber86/astro-needs' && github.ref == 'refs/heads/main' # not in forks
     needs: build
     runs-on: ubuntu-latest
     timeout-minutes: 10

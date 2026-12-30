@@ -1,6 +1,9 @@
-/* Always shows the scrollbar, so short pages do not shift sideways. */
-html {
-  overflow-y: scroll;
+/* Always shows the scrollbar, so short pages do not shift sideways. In a layer below Starlight's own rule that stops
+   the page from scrolling behind the search and the menu. */
+@layer starlight.base {
+  body {
+    overflow-y: scroll;
+  }
 }
 
 /* "You write" and the result with a line between them: side by side, on small screens one below the other. */
