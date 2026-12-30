@@ -21,6 +21,8 @@ Serves [[REQ-export]].
 - A linked need with its own heading shows "Referenced in 1 place" or more below its text.
 - An unknown, duplicate or misplaced ID fails the build and names the file and what is wrong.
 
+> **Tip:** Others may refer to an ID from outside the site, for example in a ticket. So keep it when the title changes, and do not use the ID of a deleted item again. When a decision no longer applies, mark it as replaced instead of deleting it.
+
 The site gets plain HTML and CSS, no JavaScript.
 
 ## When to use it
