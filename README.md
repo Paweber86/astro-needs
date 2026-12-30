@@ -1,6 +1,6 @@
 # astro-needs
 
-Requirements, decisions, risks and other items with IDs in the Markdown of an [Astro](https://astro.build) or [Starlight](https://starlight.astro.build) site. Define an item once, link to it from anywhere. The build checks every ID, and the pages show where an item is referenced.
+Give requirements, decisions, risks or anything else an ID in the Markdown of an [Astro](https://astro.build) site, with or without [Starlight](https://starlight.astro.build). Define an item once, link to it from anywhere. The build checks every ID, and the pages show where an item is referenced.
 
 A *need* is anything with an ID that you want to refer to: a requirement, a decision, a risk.
 
@@ -22,6 +22,18 @@ Serves [[REQ-export]].
 - An unknown, duplicate or misplaced ID fails the build and names the file and what is wrong.
 
 The site gets plain HTML and CSS, no JavaScript.
+
+## When to use it
+
+Use it when the pages of your site depend on each other and nobody should have to check that by hand:
+
+- **Architecture docs:** which decision serves which requirement, and what replaced it
+- **Specifications:** from the requirement to the test case, if both are written in Markdown
+- **Docs written with coding agents:** a wrong ID fails the build, and the message says what is wrong
+
+The types are yours: nothing about requirements or decisions is built in, so glossary terms or rules work just as well.
+
+It is not a tool for managing requirements: no workflow and no import. It finds wrong links, not missing ones: a requirement that no decision links to is not reported. You can list those yourself with [`getNeeds()`](#use-the-data).
 
 ## Setup
 
