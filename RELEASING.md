@@ -26,11 +26,4 @@ If only the last step fails, use "Re-run failed jobs": it publishes the same ver
 
 Trial: tick "Trial" when you start the workflow, or `gh workflow run release.yml -f trial=true`. It runs the same steps on `main`, but writes and publishes nothing. Not tested: the sign-in to npm and creating the GitHub release.
 
-## The first release, once, by hand
-
-npm accepts a package from GitHub only if it already exists there. Until the tag of this release exists, the workflow stops, except for a trial.
-
-1. Put the date into `CHANGELOG.md`.
-2. On an up-to-date `main`: `npm login`, then `npm publish`.
-3. `git tag v0.1.0 && git push origin v0.1.0`
-4. On npmjs.com, in the settings of the package: trusted publisher GitHub Actions, repository `Paweber86/astro-needs`, workflow `release.yml`.
+The sign-in to npm needs no token: npmjs.com accepts the workflow `release.yml` of this repository, see "Trusted Publisher" in the settings of the package. If you rename the file, change it there too.
