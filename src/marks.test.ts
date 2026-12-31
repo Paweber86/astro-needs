@@ -3,6 +3,7 @@ import path from "node:path";
 import { test } from "node:test";
 import { pathToFileURL } from "node:url";
 import { hastToHtml, markdownToHtml, mdxToHast } from "satteri";
+import { resolveMarks } from "./html.ts";
 import { marks } from "./marks.ts";
 import type { Resolved } from "./options.ts";
 import { buildRegistry } from "./registry.ts";
@@ -56,6 +57,19 @@ test("marks need headings and leaves a place for backlinks after the content", a
   assert.match(html, /<h3 id="QG-fast" class="need is-name" title="QG-fast">Fast<\/h3>/);
   assert.match(html, new RegExp(`<p>more</p>\\s*${refs("ADR-1")}\\s*<h3 id="QG-fast"`));
   assert.match(html, new RegExp(`Fast</h3>\\s*${refs("QG-fast")}\\s*<h2`));
+});
+
+// The README promises this HTML ("Change the HTML"): a change here is a breaking change.
+test("a project can build on the HTML of a need and move the place of its backlinks", async () => {
+  const source = "### Cache {#ADR-1}\n\ntext\n\n### Queue {#ADR-2}\n\nSee [[ADR-1]].\n\n## What's risky\n\n| ID | Risk |\n|---|---|\n| R-001 | Outage |";
+  const html = await render(source, "docs/risks.md");
+  assert.match(html, /<tr id="R-001">/);
+  const cards = html.replace(/(<h3 id="ADR-1" class="need">.*?<\/h3>)([\s\S]*?)(<needs-refs [^>]*><\/needs-refs>)/, "<article>$1$3$2</article>");
+  assert.notEqual(cards, html);
+  const reg = buildRegistry([{ slug: "risks", title: "Risks", source, path: "risks.md", file: "docs/risks.md" }], options.types);
+  const page = resolveMarks(cards, () => ({ reg, href: (slug, anchor) => `/${slug}/#${anchor}` }));
+  assert.match(page, /<article><h3 id="ADR-1" class="need">Cache<\/h3>\s*<details class="need-refs">[\s\S]*?Referenced in 1 place<[\s\S]*?<\/details>\s*<p>text<\/p>\s*<\/article>/);
+  assert.doesNotMatch(page, /needs-refs/); // nothing links to ADR-2, so its place is gone
 });
 
 test("keeps the author's own classes on a heading", async () => {

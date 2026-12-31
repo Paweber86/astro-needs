@@ -251,6 +251,18 @@ const { needs, links } = getNeeds(); // or getNeeds("examples/shop"), a `dir` fr
 
 For tools outside the site, `/needs.json` has the needs of the first `docs` entry in the format of [Sphinx-Needs](https://sphinx-needs.readthedocs.io).
 
+## Change the HTML
+
+To show needs in your own way, for example as cards, change the HTML of a `.md` entry (`entry.rendered.html`) before you output it. You can rely on these parts:
+
+| HTML | What it is |
+|---|---|
+| `<h3 id="ADR-001" class="need">` | The heading of a need, on any level. More classes and attributes can follow. |
+| `<tr id="R-001">` | A table row that defines a need. |
+| `<needs-refs …></needs-refs>` | The place of "Referenced in", at the end of the need. Move the element as it is; its attributes are internal. |
+
+The finished page has "Referenced in" where you put the element, or nothing if nothing links to the need. A patch release does not change these parts.
+
 ## Colours
 
 Set these variables in your own stylesheet. In Starlight, list the file under [`customCss`](https://starlight.astro.build/guides/css-and-tailwind/#custom-css-styles): `starlight({ customCss: ["./src/styles/custom.css"] })`. In plain Astro, import it in the layout or page, e.g. `import "../styles/global.css";`.
