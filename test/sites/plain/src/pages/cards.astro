@@ -1,0 +1,12 @@
+---
+// Changes the HTML of an entry as the README describes it ("Change the HTML").
+import { getEntry, render } from "astro:content";
+const entry = (await getEntry("docs", "decisions"))!;
+const html = entry.rendered!.html.replace(
+  /(<h3 id="ADR-001"[\s\S]*?<\/h3>)([\s\S]*?)(<needs-refs [^>]*data-id="ADR-001"[^>]*><\/needs-refs>)/,
+  "<article>$1$3$2</article>",
+);
+const { Content } = await render({ ...entry, rendered: { ...entry.rendered!, html } });
+const Original = (await render((await getEntry("docs", "decisions"))!)).Content;
+---
+<html><body><section><Content /></section><section><Original /></section></body></html>

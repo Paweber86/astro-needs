@@ -61,15 +61,21 @@ test("marks need headings and leaves a place for backlinks after the content", a
 
 // The README promises this HTML ("Change the HTML"): a change here is a breaking change.
 test("a project can build on the HTML of a need and move the place of its backlinks", async () => {
-  const source = "### Cache {#ADR-1}\n\ntext\n\n### Queue {#ADR-2}\n\nSee [[ADR-1]].\n\n## What's risky\n\n| ID | Risk |\n|---|---|\n| R-001 | Outage |";
+  const source = "### Cache {#ADR-1}\n\ntext\n\n#### Size {#ADR-2}\n\nSee [[ADR-1]].\n\n## What's risky\n\n| ID | Risk |\n|---|---|\n| R-001 | Outage |";
   const html = await render(source, "docs/risks.md");
   assert.match(html, /<tr id="R-001">/);
-  const cards = html.replace(/(<h3 id="ADR-1" class="need">.*?<\/h3>)([\s\S]*?)(<needs-refs [^>]*><\/needs-refs>)/, "<article>$1$3$2</article>");
-  assert.notEqual(cards, html);
+  // The place of the inner need comes first, so only `data-id` finds the right one.
+  const place = /<needs-refs [^>]*data-id="ADR-1"[^>]*><\/needs-refs>/.exec(html)![0];
+  const moved = html.replace(place, "").replace(/<h3 id="ADR-1" class="need">.*?<\/h3>/, (heading) => `<header>${heading}${place}</header>`);
   const reg = buildRegistry([{ slug: "risks", title: "Risks", source, path: "risks.md", file: "docs/risks.md" }], options.types);
-  const page = resolveMarks(cards, () => ({ reg, href: (slug, anchor) => `/${slug}/#${anchor}` }));
-  assert.match(page, /<article><h3 id="ADR-1" class="need">Cache<\/h3>\s*<details class="need-refs">[\s\S]*?Referenced in 1 place<[\s\S]*?<\/details>\s*<p>text<\/p>\s*<\/article>/);
+  const page = resolveMarks(moved, () => ({ reg, href: (slug, anchor) => `/${slug}/#${anchor}` }));
+  assert.match(page, /<header><h3 id="ADR-1" class="need">Cache<\/h3><details class="need-refs">[\s\S]*?Referenced in 1 place<[\s\S]*?<\/details><\/header>/);
   assert.doesNotMatch(page, /needs-refs/); // nothing links to ADR-2, so its place is gone
+});
+
+test("the author's own attributes may stand before the ID and the class of a need", async () => {
+  assert.match(await render("### Cache {.big #ADR-1}"), /<h3 class="need big" id="ADR-1">/);
+  assert.match(await render("### Cache {#ADR-1 title=x}"), /<h3 id="ADR-1" title="x" class="need">/);
 });
 
 test("keeps the author's own classes on a heading", async () => {
