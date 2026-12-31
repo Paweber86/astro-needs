@@ -169,6 +169,12 @@ describe("sites with the packed package", { concurrency: 3 }, () => {
     assert.match(mine, /href="\/sub\/decisions\/#ADR-001" title="Use my cache">why<\/a>/);
     assert.match(shop, /href="\/sub\/examples\/shop\/decisions\/#ADR-001" title="Use the shop&#39;s cache"/);
 
+    // A changed copy of an entry has its backlinks in the new place, and Astro's own entry stays as it was.
+    const [, changed, original] = cleanup(s.read("cards/index.html")).split("<section");
+    assert.match(changed, /<article><h3 id="ADR-001" class="need">Use my cache<\/h3>\s*<details class="need-refs">[\s\S]*<\/article>/);
+    assert.match(original, /<\/p>\s*<details class="need-refs">/);
+    assert.doesNotMatch(original, /<article>/);
+
     assert.match(s.read("list/index.html"), /<a href="\/sub\/examples\/shop\/decisions\/#ADR-001">ADR-001 Use the shop[^<]*<\/a> 4 Decision</);
     const file = JSON.parse(s.read("needs.json"));
     assert.equal(file.project, "Shop");
